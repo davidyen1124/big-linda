@@ -162,6 +162,7 @@ void main(){ vec2 p=q*2.-1.; float t=uTime*1.5+uS*9.; float y=q.y; float w=n(vec
   // ───────── doing things to the room
   /** What happens when a fixed thing is tapped. Returns its name for the tutorial. */
   poke(what: string, at: Vector3, dir = 1) {
+    if (this.gone.has(what)) return; const w = this.node.switch; if (w && what !== 'switch' && at.distanceTo(w.getWorldPosition(v)) < 0.26) what = 'switch' // the switch is small, fingers are not
     const s = this.swings[what]
     if (what === 'chandelier') { s.a.v += 2.2 * dir; s.b.v += rand(-1.5, 1.5); S.play('chandelier'); X.fx.spray(at, 'spark', 4, { up: 0.2 }) }
     else if (what.startsWith('stocking')) { s.a.v -= 5; S.play('pillow', { r: 1.3 }); const n = (this.stock[what] = (this.stock[what] ?? 0) + 1); if (n <= 2) X.co.run(this.treat(at.clone())); else X.fx.spray(at, 'crumb', 4) }
@@ -181,7 +182,8 @@ void main(){ vec2 p=q*2.-1.; float t=uTime*1.5+uS*9.; float y=q.y; float w=n(vec
   private *treat(at: Vector3) { yield 0.12; const src = this.thing.croissant_1; if (!src || X.things.filter((t) => t.name === 'a croissant').length > 9) return; const o = src.obj.clone(true); o.position.copy(at).add(v.set(0, 0.2, 0.25)); o.scale.setScalar(1); X.scene.add(o); const t = new Thing(o, { mass: 0.3, mat: 'food', name: 'a croissant' }); this.food(t); t.body.wakeUp(); t.setVel(rand(-0.8, 0.8), 3, 2.2); S.play('pop') }
   private fall(n: string) {
     const o = this.node[n]; this.gone.add(n); delete this.swings[n]; X.scene.attach(o); o.position.z += n === 'mirror' || n === 'frame_3' ? 0.12 : 0; o.position.x += n === 'frame_1' ? 0.14 : n === 'frame_2' || n === 'frame_4' ? -0.14 : 0
-    const g = new Group(); g.position.copy(o.position); g.quaternion.copy(o.quaternion); X.scene.add(g); g.attach(o); const t = new Thing(g, { mass: 4, mat: 'glass', name: n === 'mirror' ? 'the mirror' : 'a family portrait' }); t.body.wakeUp(); t.bump = (s) => { if (s > 4) S.play('glass_break', { v: 0.5 }) }; S.play('snap'); X.chatter(n === 'mirror' ? 'Seven years of bad luck, shared between six.' : 'The portrait had never liked that wall.')
+    o.traverse((m) => { delete m.userData.poke }) // from here on it is a thing like any other
+    const g = new Group(); g.position.copy(o.position); g.quaternion.copy(o.quaternion); X.scene.add(g); g.attach(o); const t = new Thing(g, { mass: 4, mat: 'glass', name: n === 'mirror' ? 'the mirror' : 'a family portrait' }); const back = n === 'mirror' || n === 'frame_3', side = n === 'frame_1' ? 1 : -1; t.body.wakeUp(); t.setVel(back ? rand(-0.3, 0.3) : side * 1.1, 1.3, back ? 2.3 : 0); t.bump = (s) => { if (s > 4) S.play('glass_break', { v: 0.5 }) }; S.play('snap'); X.chatter(n === 'mirror' ? 'Seven years of bad luck, shared between six.' : 'The portrait had never liked that wall.')
   }
   nudgeShelf(n: number) { const b = Object.entries(this.thing).filter(([k, t]) => k.startsWith('book') && t.body.isSleeping() && t.p.y > 0.3); for (let i = 0; i < n && b.length; i++) { const [, t] = b.splice(Math.floor(rand(b.length)), 1)[0]; t.push(rand(-0.5, 0.5), 0.9, rand(1.8, 2.8), 0.4) } }
   setPower(on: boolean) { if (on === this.power) return; this.power = on; S.play('switch'); S.play(on ? 'power_on' : 'bulb_off'); if (!on) this.setTv(false); const t = this.node.switch_toggle; if (t) t.rotation.x = on ? 0 : 0.5; for (const g of X.guests) g.animal.face(on ? 'happy' : 'scared', 1.2) }
