@@ -1,0 +1,18 @@
+<!doctype html><meta charset="utf-8"><base href="/"><title>look</title><style>html,body{margin:0;height:100%;background:#8d8574}canvas{display:block}</style>
+<script type="module">
+import { WebGLRenderer, Scene, PerspectiveCamera, Vector3, Mesh, PlaneGeometry } from 'three'
+import { loadAnimals, WHO } from '/src/parts.ts'
+import { Animal } from '/src/animal.ts'
+import { tickPaint, flatPaint } from '/src/paint.ts'
+const q = new URLSearchParams(location.search)
+const r = new WebGLRenderer({ antialias: true, preserveDrawingBuffer: true }); r.setPixelRatio(devicePixelRatio); r.setSize(innerWidth, innerHeight); r.setClearColor(0x9a917f); document.body.append(r.domElement)
+const s = new Scene(), c = new PerspectiveCamera(30, innerWidth / innerHeight, 0.1, 50)
+await loadAnimals(); await document.fonts.ready
+const fl = new Mesh(new PlaneGeometry(20, 20).rotateX(-Math.PI / 2), flatPaint('#b9a98c')); s.add(fl)
+const names = (q.get('who') || WHO.join()).split(','), faces = (q.get('face') || 'calm').split(',')
+const A = names.map((n, i) => { const a = new Animal(n); a.root.position.x = (i - (names.length - 1) / 2) * 0.82; a.root.rotation.y = +(q.get('yaw') || 0); a.number(i + 1); a.mood(faces[i % faces.length]); a.speed = +(q.get('speed') || 0); a.dance = +(q.get('dance') || 0); s.add(a.root); a.settle(); if (q.get('neck')) a.neck.set(...q.get('neck').split(',').map(Number)); a.fat = +(q.get('fat') || 0); a.tumbling = !!q.get('tumble'); return a })
+const y = +(q.get('y') || 0.75), D = +(q.get('d') || 5.6); c.position.set(+(q.get('x') || 0), y + D * 0.22, D); c.lookAt(+(q.get('x') || 0), y, 0)
+let t = 0; const step = (dt) => { t += dt; tickPaint(t); for (const a of A) { if (q.get('look')) a.look = new Vector3(...q.get('look').split(',').map(Number)); a.update(dt) } }
+for (let i = 0; i < 90; i++) step(1 / 60)
+let last = performance.now(); const loop = () => { const n = performance.now(); step(Math.min(0.05, (n - last) / 1000)); last = n; r.render(s, c); requestAnimationFrame(loop) }; loop(); document.title = 'ready'
+</script>
