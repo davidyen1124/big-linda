@@ -7,7 +7,7 @@ import { Fx } from './fx'
 import { Guest } from './guest'
 import { I, initInput, wish } from './input'
 import { Linda, LINDA_AT } from './linda'
-import { flatPaint, tickPaint } from './paint'
+import { G, flatPaint, tickPaint } from './paint'
 import { feedCheck, lights, lineUp, narrate, P, party, pokeLinda, preload, stay, title, tutorial } from './party'
 import { loadAnimals, WHO } from './parts'
 import { initPhysics, ROOM, under, W } from './phys'
@@ -30,7 +30,7 @@ function portraits() {
   for (const g of X.guests) { const a = g.animal, r = a.root; r.position.set(0, 0, 0); r.rotation.y = 0.32; s.add(r); a.face(g.who === 'paul' ? 'smug' : g.who === 'norman' ? 'o' : g.who === 'susan' ? 'eww' : 'happy', 9); for (let i = 0; i < 40; i++) a.update(1 / 60); a.settle(); const y = a.def.eyes[0][1] - 0.05; c.position.set(0, y + 0.12, 2.15); c.lookAt(0, y, 0); gl.render(s, c); const k = document.createElement('canvas'); k.width = k.height = 128; k.getContext('2d')!.drawImage(cv, 0, 0, 128, 128); ui.faces[g.who] = k.toDataURL('image/png'); X.scene.add(r); a.face('calm', 0) }
   gl.setClearColor(bg, 1); CW = 0
 }
-const thumbS = new Scene(), thumbC = new PerspectiveCamera(26, 1, 0.1, 20), thumbT = new WebGLRenderTarget(112, 112, { samples: 4 }); { const k = new DirectionalLight(0xfff0dd, 3); k.position.set(-1, 2, 2); thumbS.add(k, new HemisphereLight(0xffffff, 0x8a7a70, 2.2)) }
+const thumbS = new Scene(), thumbC = new PerspectiveCamera(26, 1, 0.1, 20), thumbT = new WebGLRenderTarget(112, 112, { samples: 4 }); { const k = new DirectionalLight(0xfff4e6, 6); k.position.set(-1, 2, 2); thumbS.add(k, new HemisphereLight(0xffffff, 0xb8a698, 4.6)) }
 /** Picture of a present for the guests' row. */
 function thumb(id: string, o: Object3D) {
   if (ui.thumbs[id]) return; const k = o.clone(true), g = new Group(); g.add(k); thumbS.add(g); thumbS.environment = scene.environment; k.updateMatrixWorld(true); let r = 0.1; const m = new Vector3(), v = new Vector3(); let lo = new Vector3(9, 9, 9), hi = new Vector3(-9, -9, -9); k.traverse((q) => { if (q instanceof Mesh) { q.geometry.computeBoundingBox(); const b = q.geometry.boundingBox!; for (const p of [b.min, b.max]) { v.copy(p).applyMatrix4(q.matrixWorld); lo.min(v); hi.max(v) } } }); m.addVectors(lo, hi).multiplyScalar(0.5); r = max(hi.x - lo.x, hi.y - lo.y, hi.z - lo.z) * 0.62; k.position.sub(m); g.rotation.set(0.3, -0.5, 0); thumbC.position.set(0, 0, r / Math.tan(13 * PI / 180)); thumbC.lookAt(0, 0, 0)
@@ -63,10 +63,13 @@ function pickGuest(g: Guest) { setMe(g); g.animal.wave = 1; g.jumpQ = 0.12; g.cr
 const cp = new Vector3(0, 1.5, 6), ct = new Vector3(0, 1, 0); let yaw = 0, roll = 0, cut = true, fovT = 46
 function camera(dt: number) {
   const tall = CW / CH < 0.8, g = X.me!; let k = 7; const a = tmp, b = tmp2
-  if (P.mode === 'title') { a.set(sin(X.t * 0.13) * 0.18, tall ? 2.45 : 1.55, tall ? 7.1 : 6.3); if (tall) a.x += 0.9; b.set(tall ? 0.9 : 0.15, tall ? 1.02 : 0.98, 0.4); fovT = tall ? 52 : clamp(74 - CW / CH * 18, 38, 52); k = 3 } else if (P.mode === 'photo') { a.set(1.0, 1.35, tall ? 7.2 : 4.9); b.set(1.05, 1.02, -0.5); fovT = 44; k = 5 }
+  if (P.mode === 'title') { a.set(sin(X.t * 0.13) * 0.18, tall ? 2.45 : 1.55, tall ? 7.1 : 6.3); if (tall) a.x += 0.9; b.set(tall ? 0.9 : 0.15, tall ? 1.02 : 0.98, 0.4); fovT = tall ? 52 : clamp(74 - CW / CH * 18, 38, 52); k = 3 } else if (P.mode === 'photo') { a.set(1.0, 1.35, tall ? 7.2 : 4.9); b.set(1.05, 1.02, -0.5); fovT = tall ? 60 : 44; k = 5 }
   else { const lift = tall ? 0.38 : 0.3, D = tall ? 4.5 : 3.75, pit = clamp(lift + I.pitch, 0.12, 0.75); yaw = damp(yaw, I.orbit, 12, dt); const head = g.inside ? 0.6 : 0.8; b.set(g.pos.x * (tall ? 0.94 : 0.84), g.pos.y * 0.75 + head, g.pos.z); a.set(clamp(b.x, -3, 3) + sin(yaw) * cos(pit) * D, b.y + sin(pit) * D, b.z + cos(yaw) * cos(pit) * D); if (!tall) b.y += 0.12; else b.y -= 0.12; fovT = tall ? 54 : 47; if (g.tug) { fovT -= 6 } }
   a.x = clamp(a.x, ROOM.x0 + 0.6, ROOM.x1 - 0.6); a.y = clamp(a.y, 0.5, ROOM.h - 0.2); a.z = clamp(a.z, ROOM.z0 + 0.5, 8.6); if (cut) { cp.copy(a); ct.copy(b); cut = false } cp.lerp(a, 1 - Math.exp(-k * dt)); ct.lerp(b, 1 - Math.exp(-(k + 3) * dt)); X.shake = max(0, X.shake - dt * 1.7); const s = X.shake * X.shake * 0.09, t = X.t * 34; cam.position.set(cp.x + sin(t) * s, cp.y + sin(t * 1.27 + 2) * s, cp.z); cam.lookAt(ct); roll = damp(roll, -X.tilt.x * 0.019, 5, dt); cam.rotateZ(roll + sin(t * 0.8) * s * 0.3); if (Math.abs(cam.fov - fovT) > 0.02) { cam.fov = damp(cam.fov, fovT, 5, dt); cam.updateProjectionMatrix() }
 }
+
+/** Tells the shaders where the player is, so they can thin out whatever stands in front. */
+function see(g: Guest | null) { const u = G.uSee.value; if (!g) { u.z = 0; return } cam.updateMatrixWorld(); g.chest(tmp); tmp2.copy(tmp).applyMatrix4(cam.matrixWorldInverse); const d = -tmp2.z; tmp.project(cam); u.set((tmp.x + 1) / 2 * cv.width, (tmp.y + 1) / 2 * cv.height, d - 0.75, 0.66 / (d * Math.tan(cam.fov * Math.PI / 360)) * cv.height / 2) }
 
 // ───────── the loop
 let last = 0, snap: null | (() => void) = null, dead = false
@@ -80,7 +83,7 @@ function frame(ms: number) {
   const F = X.fx; F.beginShadows(); for (const g of X.guests) if (!g.inside) { const u = under(g.pos.x, g.pos.y + 0.3, g.pos.z, 3, undefined, g.body), y = u ? u.y : 0; F.shadow(g.pos.x, y + 0.012, g.pos.z, g.yaw, 0.3, 0.26, max(0, g.pos.y - y), 0.6) } for (const t of X.things) { if (t.holder || !t.obj.visible || t.data.worn) continue; const q = t.foot(), c = t.center(tmp); if (t.kind === 'prop' && t.body.isSleeping() && t.p.distanceTo(t.home) < 0.05) continue; F.shadow(c.x, 0.011, c.z, q.yaw, q.hx, q.hz, max(0, t.p.y), 0.66) } F.endShadows(); F.update(dt)
   // markers
   const play = I.playing(); ring.visible = play && !me.inside && !me.lifted; ring.position.set(me.pos.x, max(0.02, me.grounded ? me.pos.y + 0.02 : 0.02), me.pos.z); ring.scale.setScalar(1 + 0.04 * sin(X.t * 5)); target = play && me.can && !me.holding ? me.find() : null; aim.visible = !!target; if (target) { const p = target.t ? target.t.center(tmp) : target.g!.pos, r = target.t ? max(0.2, hypot(target.t.size[0], target.t.size[2]) * 0.52) : 0.4; aim.position.set(p.x, max(0.025, (target.t ? target.t.p.y : p.y) + 0.025), p.z); aim.scale.setScalar(r * (1.08 + 0.05 * sin(X.t * 9))); aim.rotation.y = X.t * 1.4 } const m = play && P.mark ? P.mark() : null; arrow.visible = !!m; if (m) { arrow.position.set(m.x, m.y + 0.12 + 0.09 * Math.abs(sin(X.t * 5)), m.z); arrow.rotation.y = X.t * 2 }
-  camera(dt); narrate(dt); S.ear = me.pos.x; if (P.mode !== 'title') ui.frame(target); gl.render(scene, cam); if (snap) { const f = snap; snap = null; f() }
+  camera(dt); see(play && !me.inside ? me : null); narrate(dt); S.ear = me.pos.x; if (P.mode !== 'title') ui.frame(target); gl.render(scene, cam); if (snap) { const f = snap; snap = null; f() }
 }
 
 async function start() {

@@ -10,7 +10,7 @@ paint.anisotropy = 4
 /** Shared by every painted thing. lightA = lamps, lightB = fire and fairy lights (0…1). */
 export const G = {
   uTime: { value: 0 }, uBoil: { value: 0 }, tPaint: { value: paint },
-  uA: { value: 1 }, uB: { value: 1 }, uFire: { value: new Vector3(-1.3, 0.45, -2.9) }, uTint: { value: new Color(1, 1, 1) },
+  uA: { value: 1 }, uB: { value: 1 }, uFire: { value: new Vector3(-1.3, 0.45, -2.9) }, uTint: { value: new Color(1, 1, 1) }, uSee: { value: new Vector4(0, 0, 0, 1) },
 } satisfies Record<string, IUniform>
 let boilAt = 0
 export function tickPaint(t: number) {
@@ -20,8 +20,9 @@ export function tickPaint(t: number) {
 /** Colours are written as they look on screen (sRGB). */
 export const rgb = (hex: string | number) => { const c = new Color().setStyle(typeof hex === 'number' ? '#' + hex.toString(16).padStart(6, '0') : hex); return c.convertLinearToSRGB() }
 
-/** Anything between the camera and the player dissolves instead of filling the screen (1.0 m gone, 1.9 m solid; near .1, far 40). */
-export const NEAR = /* glsl */ `void nearby(){ float z=4./(40.-gl_FragCoord.z*39.9); if(z<1.9){ ivec2 q=ivec2(gl_FragCoord.xy)&3; if((z-1.)/.9<(float(((q.x^q.y)&1)*8+(q.y&1)*4+(((q.x>>1)^(q.y>>1))&1)*2+((q.y>>1)&1))+.5)/16.) discard; } }`
+/** Anything close to the camera dissolves instead of filling the screen (1.0 m gone, 1.9 m solid; near .1, far 40), and so does whatever hides the player (uSee: pixel x y, depth, radius). */
+export const NEAR = /* glsl */ `uniform vec4 uSee; void nearby(float o){ float z=4./(40.-gl_FragCoord.z*39.9); float k=clamp((z-1.)/.9,0.,1.); if(z<uSee.z+o) k=min(k,smoothstep(.55,1.,length(gl_FragCoord.xy-uSee.xy)/uSee.w)*.8+.2);
+ if(k<1.){ ivec2 q=ivec2(gl_FragCoord.xy)&3; if(k<(float(((q.x^q.y)&1)*8+(q.y&1)*4+(((q.x>>1)^(q.y>>1))&1)*2+((q.y>>1)&1))+.5)/16.) discard; } }`
 const COMMON = /* glsl */ `
 uniform float uTime,uBoil,uA,uB; uniform sampler2D tPaint; uniform vec3 uFire,uTint;
 vec2 grain(vec3 p,vec3 n){ vec3 w=pow(abs(n),vec3(4.)); w/=w.x+w.y+w.z; vec2 o=vec2(mod(uBoil,3.)*.31,mod(uBoil,3.)*.17);
@@ -72,10 +73,10 @@ void main(){ vec3 p=position,n=normal; vR=position; vRn=normal; vA=ca; vB=cb; vC
   ${o.outline ? 'float d=length(cameraPosition-w.xyz); w.xyz+=N*(.0011+.0017*d)*(.8+.28*wob(position).x);' : ''}
   vN=N; vP=w.xyz; gl_Position=projectionMatrix*viewMatrix*w; }`,
     fragmentShader: o.outline
-      ? `${COMMON}${NEAR} uniform vec3 uInk; out vec4 o; in vec3 vP; void main(){ nearby();  o=vec4(uInk*mix(.35,1.,uA)*uTint,1.); }`
+      ? `${COMMON}${NEAR} uniform vec3 uInk; out vec4 o; in vec3 vP; void main(){ nearby(0.);  o=vec4(uInk*mix(.35,1.,uA)*uTint,1.); }`
       : /* glsl */ `${COMMON}${NEAR}
 in vec3 vR,vN,vP,vA,vB,vC,vRn; in vec2 vF; out vec4 o; uniform float uFlash; uniform vec3 uFlashC;
-void main(){ nearby();  vec2 g=grain(vR,normalize(vRn)); float e=(g.x-.55)*.045; float w=fwidth(vF.x)+.012,w2=fwidth(vF.y)+.012;
+void main(){ nearby(0.);  vec2 g=grain(vR,normalize(vRn)); float e=(g.x-.55)*.045; float w=fwidth(vF.x)+.012,w2=fwidth(vF.y)+.012;
   vec3 c=mix(vA,vB,smoothstep(-w,w,vF.x+e)); c=mix(c,vC,smoothstep(-w2,w2,vF.y+e));
   ${o.glow
     ? `float k=.55+.45*sin(uTime*5.+floor(vR.x*17.)*2.4); vec3 h=.5+.5*cos(6.283*(floor(vR.x*17.)*.21+vec3(0.,.33,.67))); c=mix(vec3(1.,.85,.4),h,.75)*(.55+.75*k); o=vec4(c,1.);`
@@ -92,7 +93,7 @@ export function eyeMaterial() {
     vertexShader: `out vec2 q; out vec3 vP; void main(){ q=position.xy; vec4 w=modelMatrix*vec4(position,1.); vP=w.xyz; gl_Position=projectionMatrix*viewMatrix*w; }`,
     fragmentShader: /* glsl */ `${COMMON}${NEAR}
 in vec2 q; in vec3 vP; out vec4 o; uniform vec2 uLook; uniform float uPupil,uSwirl; uniform vec4 uLid; uniform vec3 uSkin,uInk;
-void main(){ nearby();  float b=uBoil*2.1; vec2 p=q+.035*vec2(sin(q.y*7.+b),cos(q.x*6.+b*1.3)); float r=length(p), w=fwidth(r)*1.2+.01; float g=texture(tPaint,q*.35+uBoil*.13).r;
+void main(){ nearby(0.);  float b=uBoil*2.1; vec2 p=q+.035*vec2(sin(q.y*7.+b),cos(q.x*6.+b*1.3)); float r=length(p), w=fwidth(r)*1.2+.01; float g=texture(tPaint,q*.35+uBoil*.13).r;
   vec3 c=vec3(1.,.985,.95)*(.93+.1*g);
   float d=length(p-uLook*.5);
   if(uSwirl>.5){ float a=atan(p.y,p.x)-uTime*7.; float s=abs(fract(r*2.1-a/6.2832)-.5); c=mix(uInk,c,smoothstep(.12,.2,s)); }
@@ -114,7 +115,7 @@ export function mouthMaterial(u: BodyUniforms) {
     vertexShader: BODY_V + `out vec2 q; uniform float uAsp; void main(){ q=(uv*2.-1.)*vec2(uAsp,1.); vec3 p=position,n=normal; bend(p,n); vec4 w=modelMatrix*vec4(p,1.); vP=w.xyz; vN=n; gl_Position=projectionMatrix*viewMatrix*w; }`,
     fragmentShader: /* glsl */ `${COMMON}${NEAR}
 in vec2 q; out vec4 o; uniform vec4 uMouth; uniform vec3 uInk; uniform float uAsp;
-void main(){ nearby();  vec2 p=q+.045*vec2(sin(q.y*6.+uBoil*2.),sin(q.x*5.+uBoil*1.7)); float W=uAsp*.82*uMouth.z; float t=clamp(p.x/W,-1.,1.);
+void main(){ nearby(0.);  vec2 p=q+.045*vec2(sin(q.y*6.+uBoil*2.),sin(q.x*5.+uBoil*1.7)); float W=uAsp*.82*uMouth.z; float t=clamp(p.x/W,-1.,1.);
   float c=uMouth.x*(t*t-.5)*.75; float h=uMouth.y*.62*sqrt(max(0.,1.-t*t)); float yc=c-(uMouth.x>0.?h*.45*uMouth.x:0.);
   float over=max(0.,abs(p.x)-W); float d=length(vec2(over,max(0.,abs(p.y-yc)-h))); float inside=step(abs(p.y-yc),h)*step(abs(p.x),W);
   float edge=min(length(vec2(over,abs(abs(p.y-yc)-h))),1.);
@@ -140,9 +141,9 @@ void main(){ int L=int(ak.x+.5); vec3 a=uP[L*4],b=uP[L*4+1],c=uP[L*4+2],d=uP[L*4
   vR=ak.z<.5?vec3(position.xy*.05,t*.5+float(L)):position*1.3+float(L); vRn=normal; vT=t; vK=ak.z; vL=L;
   vec4 w=modelMatrix*vec4(p,1.); vec3 N=normalize(mat3(modelMatrix)*n); ${outline ? 'float D=length(cameraPosition-w.xyz); w.xyz+=N*(.0011+.0017*D)*(.8+.28*wob(vR).x);' : ''} vN=N; vP=w.xyz; gl_Position=projectionMatrix*viewMatrix*w; }`,
     fragmentShader: outline
-      ? `${COMMON}${NEAR} uniform vec3 uInk; out vec4 o; void main(){ nearby();  o=vec4(uInk*mix(.35,1.,uA)*uTint,1.); }`
+      ? `${COMMON}${NEAR} uniform vec3 uInk; out vec4 o; void main(){ nearby(0.);  o=vec4(uInk*mix(.35,1.,uA)*uTint,1.); }`
       : `${COMMON}${NEAR} in vec3 vR,vN,vP,vRn; in float vT,vK; flat in int vL; out vec4 o; uniform vec3 uLimb,uSleeve,uHandC,uFootC,uFlashC; uniform float uFlash;
-void main(){ nearby();  vec2 g=grain(vR,vec3(0.,.2,1.)); bool arm=vL<2; vec3 c=vK>.5?(arm?uHandC:uFootC):(arm?mix(uSleeve,uLimb,smoothstep(.80,.83,vT+(g.x-.5)*.03)):uLimb); c=lightUp(c,normalize(vN),vP,g); o=vec4(mix(c,uFlashC,uFlash),1.); }`,
+void main(){ nearby(0.);  vec2 g=grain(vR,vec3(0.,.2,1.)); bool arm=vL<2; vec3 c=vK>.5?(arm?uHandC:uFootC):(arm?mix(uSleeve,uLimb,smoothstep(.80,.83,vT+(g.x-.5)*.03)):uLimb); c=lightUp(c,normalize(vN),vP,g); o=vec4(mix(c,uFlashC,uFlash),1.); }`,
   })
 }
 /** Simple painted thing (crowns, trunk, bits of fluff). */
@@ -155,7 +156,7 @@ export function flatPaint(hex: string, o: { outline?: boolean; side?: 0 | 2; add
  p=(instanceMatrix*vec4(p,1.)).xyz; n=mat3(instanceMatrix)*n;
 #endif
  vR=position; vRn=normal; vec4 w=modelMatrix*vec4(p,1.); vec3 N=normalize(mat3(modelMatrix)*n); ${o.outline ? 'float D=length(cameraPosition-w.xyz); w.xyz+=N*(.0011+.0017*D)*(.8+.28*wob(position).x);' : ''} vN=N; vP=w.xyz; gl_Position=projectionMatrix*viewMatrix*w; }`,
-    fragmentShader: `${COMMON}${NEAR} in vec3 vR,vN,vP,vRn; uniform vec3 uC; out vec4 o; void main(){ nearby();  ${o.outline ? 'o=vec4(uC*mix(.35,1.,uA)*uTint,1.);' : 'vec2 g=grain(vR,normalize(vRn+1e-4)); vec3 N=normalize(vN); if(!gl_FrontFacing) N=-N; o=vec4(lightUp(uC,N,vP,g),1.);'} }`,
+    fragmentShader: `${COMMON}${NEAR} in vec3 vR,vN,vP,vRn; uniform vec3 uC; out vec4 o; void main(){ nearby(0.);  ${o.outline ? 'o=vec4(uC*mix(.35,1.,uA)*uTint,1.);' : 'vec2 g=grain(vR,normalize(vRn+1e-4)); vec3 N=normalize(vN); if(!gl_FrontFacing) N=-N; o=vec4(lightUp(uC,N,vP,g),1.);'} }`,
   })
 }
 export { COMMON, WOB, ROT }
@@ -170,7 +171,7 @@ void main(){ float t=position.z,s=1.-t; vec3 a=uP[0],b=uP[1],c=uP[2],d=uP[3]; ve
   vec3 n=normalize(X*normal.x+Y*normal.y+T*normal.z); vec3 p=q+(X*position.x+Y*position.y)*r; vR=vec3(position.xy*.2,t*1.3); vRn=normal; vT=t;
   vec4 w=modelMatrix*vec4(p,1.); vec3 N=normalize(mat3(modelMatrix)*n); ${outline ? 'float D=length(cameraPosition-w.xyz); w.xyz+=N*(.0011+.0017*D)*(.8+.28*wob(vR).x);' : ''} vN=N; vP=w.xyz; gl_Position=projectionMatrix*viewMatrix*w; }`,
     fragmentShader: outline
-      ? `${COMMON}${NEAR} uniform vec3 uInk; out vec4 o; void main(){ nearby();  o=vec4(uInk*mix(.35,1.,uA)*uTint,1.); }`
-      : `${COMMON}${NEAR} in vec3 vR,vN,vP,vRn; in float vT; out vec4 o; uniform vec3 uC,uInk; void main(){ nearby();  vec2 g=grain(vR,vec3(.2,.2,1.)); vec3 c=lightUp(uC,normalize(vN),vP,g); float l=smoothstep(.86,.97,sin(vT*92.-1.5708)+(g.x-.5)*.25); c=mix(c,uInk*1.5,l*.28*smoothstep(.05,.2,vT)); c=mix(c,vec3(.62,.32,.36),step(.9992,vT)*.8); o=vec4(c,1.); }`,
+      ? `${COMMON}${NEAR} uniform vec3 uInk; out vec4 o; void main(){ nearby(0.);  o=vec4(uInk*mix(.35,1.,uA)*uTint,1.); }`
+      : `${COMMON}${NEAR} in vec3 vR,vN,vP,vRn; in float vT; out vec4 o; uniform vec3 uC,uInk; void main(){ nearby(0.);  vec2 g=grain(vR,vec3(.2,.2,1.)); vec3 c=lightUp(uC,normalize(vN),vP,g); float l=smoothstep(.86,.97,sin(vT*92.-1.5708)+(g.x-.5)*.25); c=mix(c,uInk*1.5,l*.28*smoothstep(.05,.2,vT)); c=mix(c,vec3(.62,.32,.36),step(.9992,vT)*.8); o=vec4(c,1.); }`,
   })
 }

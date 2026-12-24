@@ -52,7 +52,8 @@ function* line(g: Guest): Co {
   yield rand(0.6, 2.2); g.lookAt = null
 }
 function* tame(g: Guest): Co {
-  const home = AI.spots[g.n]; if (home && g.can && g.dist(home) > 0.5) { yield* go(g, () => home, 0.3, 4); return } g.want.set(0, 0, 0); const me = X.me; if (me && g.can) { g.lookAt = me.animal.headWorld(new Vector3()); const a = atan2(me.pos.x - g.pos.x, me.pos.z - g.pos.z); g.yaw += Math.atan2(sin(a - g.yaw), cos(a - g.yaw)) * 0.5 } if (Math.random() < 0.2) g.face(pick(['happy', 'smug', 'o']), 1.2); yield rand(0.3, 0.9)
+  const u = X.me; if (u && g.can && u.want.lengthSq() > 0.1 && g.dist(u.pos) < 0.62) { v.subVectors(g.pos, u.pos).setY(0).normalize(); const w = v.x * u.want.z - v.z * u.want.x > 0 ? -1 : 1; g.want.set(v.x * 0.5 - u.want.z * w * 0.8, 0, v.z * 0.5 + u.want.x * w * 0.8); yield 0.35; return }
+  const home = AI.spots[g.n]; if (home && g.can && g.dist(home) > 0.5) { yield* go(g, () => home, 0.3, 1.2); return } g.want.set(0, 0, 0); const me = X.me; if (me && g.can) { g.lookAt = me.animal.headWorld(new Vector3()); const a = atan2(me.pos.x - g.pos.x, me.pos.z - g.pos.z); g.yaw += Math.atan2(sin(a - g.yaw), cos(a - g.yaw)) * 0.5 } if (Math.random() < 0.2) g.face(pick(['happy', 'smug', 'o']), 1.2); yield rand(0.15, 0.4)
 }
 const POKE: [string, Vector3][] = [['tree', new Vector3(-2.55, 0, -1.7)], ['fire', new Vector3(-1.3, 0, -2.3)], ['sash', new Vector3(-3.7, 0, -0.9)], ['switch', new Vector3(3.95, 0, -1.75)], ['shelf', new Vector3(0.45, 0, -2.35)], ['stocking_2', new Vector3(-1.2, 0, -2.3)]]
 function* pastime(g: Guest): Co {

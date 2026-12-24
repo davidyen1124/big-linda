@@ -1,5 +1,5 @@
 // The living room: loads what Blender baked, mixes its two light sets, and makes every single thing in it do something.
-import { AdditiveBlending, CanvasTexture, Color, DoubleSide, EquirectangularReflectionMapping, GLSL3, Group, IcosahedronGeometry, InstancedMesh, Matrix4, Mesh, MeshBasicMaterial, MeshStandardMaterial, Object3D, PlaneGeometry, PMREMGenerator, Quaternion, RepeatWrapping, ShaderMaterial, SphereGeometry, SRGBColorSpace, Texture, TextureLoader, Vector3, NoColorSpace, DirectionalLight, HemisphereLight, PointLight } from 'three'
+import { AdditiveBlending, CanvasTexture, Color, DoubleSide, EquirectangularReflectionMapping, ExtrudeGeometry, GLSL3, Group, InstancedMesh, Matrix4, Mesh, MeshBasicMaterial, MeshStandardMaterial, Object3D, PlaneGeometry, PMREMGenerator, Quaternion, RepeatWrapping, ShaderMaterial, Shape, SphereGeometry, SRGBColorSpace, Texture, TextureLoader, Vector3, NoColorSpace, DirectionalLight, HemisphereLight, PointLight } from 'three'
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js'
 import { HDRLoader } from 'three/examples/jsm/loaders/HDRLoader.js'
 import { MeshoptDecoder } from 'three/examples/jsm/libs/meshopt_decoder.module.js'
@@ -68,14 +68,14 @@ export class Room {
     if (!baked && !vc) return
     if (baked) { mat.lightMap = A; mat.lightMapIntensity = this.info.ranges[L.atlas + '_a'] * PI }
     const tint = this.info.treeTint ?? { a: [1, 0.8, 0.55], b: [1, 0.62, 0.36] }, uTA = { value: new Vector3(...tint.a).multiplyScalar((this.info.ranges.tree_a ?? 1) * PI) }, uTB = { value: new Vector3(...tint.b).multiplyScalar((this.info.ranges.tree_b ?? 1) * PI) }; const uB = { value: B ?? null }, uRB = { value: baked ? this.info.ranges[L.atlas + '_b'] * PI : 0 }
-    const top = this.topOf(m), loose = top ? (this.loose[top] ??= { value: 0 }) : null
-    mat.customProgramCacheKey = () => `room${vc ? 'v' : ''}${loose ? 'l' : ''}`
+    const top = this.topOf(m), loose = top ? (this.loose[top] ??= { value: 0 }) : null, thin = !!loose || name.startsWith('tree')
+    mat.customProgramCacheKey = () => `room${vc ? 'v' : ''}${loose ? 'l' : ''}${thin ? 't' : ''}`
     if (vc) mat.defines = { ...mat.defines, VC_LIGHT: '' }
     mat.onBeforeCompile = (s) => {
-      Object.assign(s.uniforms, this.lm, { tLmB: uB, uRB, uTA, uTB, ...(loose ? { uLoose: loose } : {}) })
+      Object.assign(s.uniforms, this.lm, { tLmB: uB, uRB, uTA, uTB, ...(loose ? { uLoose: loose } : {}), ...(thin ? { uSee: G.uSee } : {}) })
       if (vc) { s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nattribute vec4 color; varying vec4 vLit;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvLit=color;') }
-      s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>\nuniform float uKA,uKB,uRB; uniform vec3 uHueA; uniform sampler2D tLmB; ${loose ? 'uniform float uLoose;' + NEAR : ''} ${vc ? 'varying vec4 vLit; uniform vec3 uTA,uTB;' : ''}`)
-        .replace('#include <clipping_planes_fragment>', loose ? 'nearby();' : '')
+      s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>\nuniform float uKA,uKB,uRB; uniform vec3 uHueA; uniform sampler2D tLmB; ${loose ? 'uniform float uLoose;' : ''} ${thin ? NEAR : ''} ${vc ? 'varying vec4 vLit; uniform vec3 uTA,uTB;' : ''}`)
+        .replace('#include <clipping_planes_fragment>', thin ? 'nearby(.62);' : '')
         .replace('#include <lights_fragment_begin>', 'vec3 geometryPosition=-vViewPosition; vec3 geometryNormal=normal; vec3 geometryViewDir=normalize(vViewPosition); vec3 geometryClearcoatNormal=vec3(0.); vec3 irradiance=vec3(0.); vec3 iblIrradiance=vec3(0.); vec3 radiance=vec3(0.); vec3 clearcoatRadiance=vec3(0.);')
         .replace('#include <lights_fragment_maps>', `${vc ? 'vec3 lit=uTA*vLit.r*uKA*uHueA+uTB*vLit.g*uKB;' : 'vec3 lit=texture2D(lightMap,vLightMapUv).rgb*lightMapIntensity*uKA*uHueA+texture2D(tLmB,vLightMapUv).rgb*uRB*uKB;'}
           ${loose ? 'if(uLoose>0.){ vec3 nW=inverseTransformDirection(normal,viewMatrix); vec3 gen=vec3(1.,.8,.56)*(1.5+1.05*nW.y+.45*nW.z)*uKA*uHueA+vec3(1.,.55,.28)*(.42+.12*nW.y-.22*nW.z)*uKB; lit=mix(lit,gen,uLoose); }' : ''}
@@ -104,7 +104,7 @@ void main(){ vec3 c=mix(vec3(.10,.15,.30),vec3(.03,.05,.14),q.y); c+=vec3(.75,.8
   private fairy() {
     const T = this.node.tree, P = this.info.points; T.updateMatrixWorld(true); this.bulbP = P.bulbs.map((b) => T.worldToLocal(new Vector3(...(b as [number, number, number]))))
     this.bulbs = new InstancedMesh(new SphereGeometry(0.021, 8, 6), new MeshBasicMaterial({ toneMapped: false }), this.bulbP.length); const m = new Matrix4(); this.bulbP.forEach((p, i) => { this.bulbs.setMatrixAt(i, m.makeTranslation(p.x, p.y, p.z)); this.bulbs.setColorAt(i, new Color(1, 0.8, 0.4)) }); this.bulbs.frustumCulled = false; T.add(this.bulbs)
-    const pts: number[] = []; const sg = new IcosahedronGeometry(0.1, 0); void pts; this.star = new Mesh(sg, new MeshBasicMaterial({ color: 0xffc94a, toneMapped: false })); this.star.position.copy(T.worldToLocal(new Vector3(...(P.star_at as [number, number, number])))); this.star.position.y += 0.05; T.add(this.star)
+    const sh = new Shape(); for (let i = 0; i < 10; i++) { const a = i / 10 * 2 * PI + PI / 2, r = i % 2 ? 0.066 : 0.15; sh[i ? 'lineTo' : 'moveTo'](cos(a) * r, sin(a) * r) } const sg = new ExtrudeGeometry(sh, { depth: 0.012, bevelThickness: 0.022, bevelSize: 0.014, bevelSegments: 1 }); this.star = new Mesh(sg, new MeshStandardMaterial({ color: 0xffc23a, emissive: 0xffa51f, emissiveIntensity: 0.7, roughness: 0.35, metalness: 0.3 })); this.star.position.copy(T.worldToLocal(new Vector3(...(P.star_at as [number, number, number])))); this.star.position.y += 0.05; T.add(this.star)
     const bg = new SphereGeometry(0.055, 18, 14), cols = ['#c8322d', '#e8b23a', '#2f7d6b', '#c94f7c', '#3b6fb5', '#e07a2f']; P.baubles.forEach((b, i) => { const x = new Mesh(bg, new MeshStandardMaterial({ color: cols[i % cols.length], roughness: 0.12, metalness: 0.65, envMapIntensity: 1.8 })); x.position.copy(T.worldToLocal(new Vector3(...(b as [number, number, number])))); T.add(x); this.baubleM.push(x) })
     T.userData.poke = 'tree'
   }
@@ -156,6 +156,7 @@ void main(){ vec2 p=q*2.-1.; float t=uTime*1.5+uS*9.; float y=q.y; float w=n(vec
     fixed(-4.42, 0.8, -0.7, 0.14, 0.05, 0.7) // window sill
     // Linda
     fixed(2.3, 1, -3.1, 0.96, 1.1, 0.46, { tag: 'linda', re: 0.5 }); fixed(2.3, 1.5, -2.55, 0.46, 0.5, 0.3, { tag: 'linda', re: 0.5 }); for (const k of [-0.5, 0.5]) fixed(2.3 + k, 0.45, -2.72, 0.22, 0.45, 0.24, { tag: 'linda', re: 0.5 })
+    fixed(-3.3 - 0.8 * Math.SQRT1_2, 2, -2.3 - 0.8 * Math.SQRT1_2, 1.56, 2, 0.8, { ry: PI / 4, tag: 'tree' }) // the corner behind the tree: nobody gets lost there
     this.treeCol = [fixed(-3.45, 0.2, -2.45, 0.2, 0.2, 0.2, { tag: 'tree' }), fixed(-3.45, 1.1, -2.45, 0.42, 0.72, 0.42, { tag: 'tree' })]
   }
   // ───────── doing things to the room
