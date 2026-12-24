@@ -24,7 +24,7 @@ export const P = {
   /** What the arrow points at. */
   mark: null as null | (() => Vector3 | null), result: null as null | Result[], used: [] as string[],
   // the screen listens to these
-  onTurn: () => {}, onMode: () => {}, onOwners: () => {}, onPhoto: (_: () => void) => {}, big: (_: string, _c?: string) => {},
+  onTurn: () => {}, onMode: () => {}, onOwners: () => {}, onPhoto: (_: () => void) => {}, onCard: () => {}, big: (_: string, _c?: string) => {},
 }
 export interface Result { g: Guest; id: string; love: number }
 const G = (n: number) => X.guests.find((g) => g.n === n)!
@@ -159,7 +159,7 @@ function* photo(): Co {
   X.guests.forEach((g, i) => { for (const k in g.st) g.st[k as 'sob'] = 0; g.fat = 0; g.want.set(0, 0, 0); g.turn = 0; g.dash = null; if (g.tug) g.tug.end(g); if (g.roll) g.unroll(); g.animal.neck.set(0, 0, 0); g.animal.headUp = 0; g.animal.wave = 0; g.clearMask(); if (g.inside) g.inside = false; const t = owned(g); if (g.holding && g.holding !== t) g.release(); const a = (i - 2.5); g.place(1.0 + a * 0.62, i % 2 ? -0.55 : 0.05, -a * 0.05); if (t && g.holding !== t) { if (t.holder) t.holder.release(); g.take(t) } g.lookAt = X.cam.position }); for (const n of ['table', 'ottoman']) X.room.thing[n]?.place(v.set(n === 'table' ? -2.4 : 3.2, 0, 1.2)); for (const t of X.things) if (!t.holder && t.body.isEnabled() && t.p.x > -1.2 && t.p.x < 3.2 && t.p.z > -1.4 && t.p.z < 3 && t.p.y < 0.8 && t.mass < 30) t.place(v.set(rand(-3.8, -2.2), 0.4, rand(-0.6, 2.4)))
   X.linda.look = X.cam.position; X.linda.mood('happy'); yield 0.5
   P.result = X.guests.map((g) => ({ g, id: r.gifts[r.of(g.n)]?.id ?? 'onion', love: 0 })).map((q) => ({ ...q, love: min(7, love(q.g, q.id)) })).sort((a, b) => b.love - a.love); for (const q of P.result) q.g.animal.mood(q.love >= 5 ? 'joy' : q.love >= 3 ? 'happy' : q.love === 2 ? 'eww' : 'sad'); yield 1.4
-  for (const s of ['Three.', 'Two.']) { X.hush(); X.say(s); S.play('timer_tick'); yield 0.75 } X.linda.look = null; trunk(sneeze()); yield 2.24; let shot = false; P.onPhoto(() => (shot = true)); S.play('camera'); S.play('flash', { v: 0.7 }); yield* upTo(1, () => shot, now); X.hush(); X.say('Lovely.'); yield 1.2; AI.mode = 'party'; X.linda.mood('calm'); P.mode = 'stay'; for (const g of X.guests) X.co.run(life(g), 'ai'); for (const g of X.guests) { g.lookAt = null; g.animal.mood('calm') } P.onMode()
+  for (const s of ['Three.', 'Two.']) { X.hush(); X.say(s); S.play('timer_tick'); yield 0.75 } X.linda.look = null; trunk(sneeze()); yield 2.24; let shot = false; P.onPhoto(() => (shot = true)); S.play('camera'); S.play('flash', { v: 0.7 }); yield () => shot; X.hush(); X.say('Lovely.'); yield 0.9; AI.mode = 'party'; X.linda.mood('calm'); P.mode = 'stay'; for (const g of X.guests) X.co.run(life(g), 'ai'); for (const g of X.guests) { g.lookAt = null; g.animal.mood('calm') } P.onMode(); P.onCard()
 }
 /** Stay and play with everything, no turns. */
 export function stay() { P.rules = null; P.mode = 'stay'; X.song = 'music_party'; S.song('music_party'); for (const g of X.guests) g.animal.number(null); for (const t of X.things) t.owner = null; X.co.run(trouble(), 'trouble'); P.onMode(); P.onOwners() }
