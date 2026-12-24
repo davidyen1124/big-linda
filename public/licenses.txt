@@ -54,3 +54,21 @@ Poly Haven (polyhaven.com), CC0 1.0, public domain:
 - Old Tyre, by MP: https://polyhaven.com/a/old_tyre (CC0 model)
 - Marble Bust 01, by Rico Cilliers: https://polyhaven.com/a/marble_bust_01 (CC0 model)
 - Carved Wooden Elephant, by Greg Zaal: https://polyhaven.com/a/carved_wooden_elephant (CC0 model)
+- Herringbone Parquet, by Jenelle van Heerden, Sergej Majboroda: https://polyhaven.com/a/herringbone_parquet (CC0 texture)
+- White Plaster 02, by Rob Tuytel: https://polyhaven.com/a/white_plaster_02 (CC0 texture)
+- Damaged Plaster, by Amal Kumar: https://polyhaven.com/a/damaged_plaster (CC0 texture)
+- Red Brick 03, by Rob Tuytel: https://polyhaven.com/a/red_brick_03 (CC0 texture)
+- Wood Planks, by Amal Kumar: https://polyhaven.com/a/wood_planks (CC0 texture)
+- Oak Wood Planks, by Dimitrios Savva: https://polyhaven.com/a/oak_wood_planks (CC0 texture)
+- Bark Brown 02, by Rob Tuytel: https://polyhaven.com/a/bark_brown_02 (CC0 texture)
+- Velour Velvet, by colormass, Rico Cilliers: https://polyhaven.com/a/velour_velvet (CC0 texture)
+- Knitted Fleece, by colormass, Rico Cilliers: https://polyhaven.com/a/knitted_fleece (CC0 texture)
+- Rough Linen, by colormass, Rico Cilliers: https://polyhaven.com/a/rough_linen (CC0 texture)
+
+Fonts, SIL Open Font License 1.1 (https://openfontlicense.org), subset for this page:
+- Kavoon, by Viktoriya Grabowska: https://fonts.google.com/specimen/Kavoon
+- Grandstander, by Tyler Finck: https://fonts.google.com/specimen/Grandstander
+
+Sounds and music: see /audio/SOURCES.md (CC0 1.0 and public domain).
+
+Code libraries: three.js (MIT), Rapier (Apache 2.0).

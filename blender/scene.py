@@ -2,10 +2,10 @@
 import sys, os; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from kit import *
 random.seed(7); np.random.seed(7); bpy.ops.wm.read_factory_settings(use_empty=True); sc = bpy.context.scene
-X, ZB, ZF, H = 4.4, -3.4, 9., 3.3; RAIL, DADO = 2.62, 1.0; ZN = 3.4      # ZN: beyond this the shell is only bounce for the camera's back
+X, ZB, ZF, H = 4.4, -3.4, 9., 3.3; RAIL, DADO = 2.62, 1.0; ZN = 6.4      # ZN: beyond this the shell is only bounce for the camera's back
 # ---------------- surfaces
 surf('floor', 1.5, .5, 1., True); surf('paper', .9, .82); surf('sage', 1.1, .5, .5); surf('trim', .8, .5); surf('ceiling', 2.6, .9); surf('plaster', 1., .95, 1.); surf('brick', 1.25, .85, 1., True); surf('beam', .9, .6, .8)
-surf('wood', .8, .42, .5); surf('lath', .5, .85); surf('bark', .5, .9, 1.); surf('curtain', .5, .85); surf('hall', 1.8, .9); surf('rug', 1., .95); surf('soot', 1.25, .95, 1., tex='brick_soot'); surf('iron', 1, .6, col=(.018, .017, .016), metal=.4)
+surf('wood', .8, .42, .5); surf('lath', .5, .85); surf('bark', .5, .9, 1.); surf('curtain', .5, .85); surf('hall', 1.8, .9); surf('band', 1, .7, col=(.42, .27, .09)); surf('rug', 1., .95); surf('soot', 1.25, .95, 1., tex='brick_soot'); surf('iron', 1, .6, col=(.018, .017, .016), metal=.4)
 surf('brass', 1, .32, col=(.55, .36, .13), metal=1.); surf('crack', 1, 1., col=(.02, .018, .015)); surf('cavity', 1, 1., col=(.018, .013, .01)); surf('knit_red', .22, .95, 1.); surf('knit_green', .22, .95, tex='knit_green'); surf('knit_cream', .22, .95, tex='knit_cream')
 surf('shade', .4, .9, emit=0); surf('plastic', 1, .35, col=(.72, .68, .58)); surf('window_view', 1, 1, col=(.02, .035, .09)); surf('tv_screen', 1, .2, col=(.02, .025, .025)); surf('fir', 1, .8, alpha=True); surf('stone', .9, .7, tex='plaster')
 # ---------------- shell
@@ -44,7 +44,7 @@ for i in range(38):          # broken laths poking out all round
         L = [p for p in hq2 if (p[0] < 2.3) == (s < 0)]; e = min(L, key=lambda p: abs(p[1] - y))[0]
         if random.random() < .2: continue
         l = random.uniform(.0, .1) if random.random() < .75 else random.uniform(.1, .2); yy = y + random.uniform(-.004, .004); G.box((e - s * (l / 2 - .05), yy, ZB - .04), (l + .1, .03, .007), 'lath', rot=(0, random.uniform(-6, 6), random.uniform(-7, 7) * (l > .08)), along=0)
-for i in range(9): x = HX0 + .25 + i * .18; e = max(p[1] for p in hq2 if abs(p[0] - x) < .12); l = random.uniform(.02, .16); G.box((x, e - l / 2 + .05, ZB - .045), (.035, l + .1, .01), 'lath', rot=(0, 0, random.uniform(-14, 14)), along=1)
+for i in range(9): x = HX0 + .25 + i * .18; e = max(p[1] for p in hq2 if abs(p[0] - x) < .3); l = random.uniform(.02, .16); G.box((x, e - l / 2 + .05, ZB - .045), (.035, l + .1, .01), 'lath', rot=(0, 0, random.uniform(-14, 14)), along=1)
 # cracks and torn paper
 def crack(p, a, L, w, d=0):
     P = [Vector((*p, 0))]; 
@@ -82,11 +82,11 @@ def rail(side, a, b):
     G.box(at((a + b) / 2, RAIL, .014), sz(b - a, .045, .028), 'sage', bevel=.01); G.box(at((a + b) / 2, H - .035, .03), sz(b - a, .07, .06), 'trim', bevel=.028)
 FX = -1.3
 for s, a, b in (('B', -X, FX - .9), ('B', FX + .9, 1.18), ('B', 3.42, X), ('L', ZB, wa - .09), ('L', wb + .09, ZN), ('R', ZB, ZN)): panel(s, a, b)
-panel('L', ZN, ZF); panel('R', ZN, ZF)
+for x in (-X + .011, X - .011): G.box((x, .085, (ZN + ZF) / 2), (.022, .17, ZF - ZN), 'sage'); G.box((x, DADO - .012, (ZN + ZF) / 2), (.036, .036, ZF - ZN), 'sage')      # behind the camera
 for s, a, b in (('B', -X, X), ('L', ZB, ZF), ('R', ZB, ZF)): rail(s, a, b)
 for x, w, h, r in ((1.22, .07, .34, 9), (1.27, .05, .2, -14), (3.40, .08, .26, -8)): G.box((x, h / 2 + .01, ZB + .02), (w, h, .012), 'sage', rot=(-4, 0, r), along=1)      # split panel boards
 # ceiling beams
-for z in (-1.55, 2.15): G.box((0, H - .1, z), (2 * X, .2, .2), 'beam', bevel=.012, along=0, skip=((0, 1, 0),))
+for x in (-2.05, 2.05): G.box((x, H - .09, (ZB + ZF) / 2), (.2, .18, ZF - ZB), 'beam', bevel=.012, along=2, skip=((0, 1, 0),))
 G.cyl((0, H - .012, .3), (0, H, .3), .11, 'ceiling', 24)
 # ---------------- window: architrave, reveal, sill, old sashes
 for z in (wa, wb): W.poly([(-X, WY0, z), (-X - .2, WY0, z), (-X - .2, WY1, z), (-X, WY1, z)], 'trim', n=(0, 0, WZ - z))
@@ -106,7 +106,7 @@ wv = Geo(); wv.poly([(-X - .6, .2, .6), (-X - .6, .2, -3.), (-X - .6, 3.2, -3.),
 if o.data.polygons[0].normal.x < 0: o.data.flip_normals()
 # curtains: pleated heavy cloth, pulled in by a tie at 1.1 m
 def curtain(z0, z1, s):
-    nx, ny = 64, 26; P = []
+    nx, ny = 54, 16; P = []
     for j in range(ny + 1):
         y = 2.52 * (1 - j / ny) + .012; t = 1 - j / ny; tie = math.exp(-((y - 1.12) / (.42 if y > 1.12 else .3)) ** 2); k = 1 - .62 * tie; row = []
         for i in range(nx + 1):
@@ -115,7 +115,11 @@ def curtain(z0, z1, s):
         P.append(row)
     for j in range(ny):
         for i in range(nx): G.poly([P[j][i], P[j][i + 1], P[j + 1][i + 1], P[j + 1][i]], 'curtain', [(q * 1.6 / nx, r * 2.5 / ny) for q, r in ((i, -j), (i + 1, -j), (i + 1, -j - 1), (i, -j - 1))], n=(1, 0, 0))
-    w = abs(z1 - z0) * .38; c = (z0 if s > 0 else z1) + s * w / 2; G.box((-X + .14, 1.12, c), (.1, .05, w * 1.05), 'brass', rot=(s * 12, 0, 0), bevel=.02)
+    f = 1 - (1.12 - .012) / 2.52; k = min(range(ny + 1), key=lambda j: abs(j / ny - f)); A = [Vector(q) for q in P[k]]        # a cloth band over the folds, tied to a wall hook
+    for i in range(nx):
+        q0, q1 = max(A[max(0, i - 3):i + 4], key=lambda v: v.x), max(A[max(0, i - 2):i + 5], key=lambda v: v.x); a, b = Vector((q0.x + .006, 0, A[i].z)), Vector((q1.x + .006, 0, A[i + 1].z)); sg = .05 * (i / nx) ** 2, .05 * ((i + 1) / nx) ** 2
+        for h0, h1, o in ((-.03, .03, 0), (.03, .034, 1), (-.034, -.03, 1)): y = 1.115; G.poly([(a.x + .002 * o, y - sg[0] + h0, a.z), (b.x + .002 * o, y - sg[1] + h0, b.z), (b.x + .002 * o, y - sg[1] + h1, b.z), (a.x + .002 * o, y - sg[0] + h1, a.z)], 'band', [(i / nx, 0), ((i + 1) / nx, 0), ((i + 1) / nx, .1), (i / nx, .1)], n=(1, 0, 0))
+    e = A[0]; G.box((-X + .06, 1.12, e.z), (.13, .055, .012), 'band', bevel=.003); G.cyl((-X, 1.12, e.z), (-X + .04, 1.12, e.z), .02, 'brass', 10)
 curtain(-1.86, -1.34, 1); curtain(-.06, .46, -1)
 G.cyl((-X + .115, 2.55, -1.95), (-X + .115, 2.55, .55), .017, 'brass', 10)
 for z in (-1.96, .56): G.cyl((-X + .115, 2.55, z - .03), (-X + .115, 2.55, z + .03), .032, 'brass', 12)
@@ -154,8 +158,8 @@ G.box(((hx0 + hx1) / 2, .07, hz + .01), (hx1 - hx0, .14, .02), 'trim', bevel=.00
 def spl(x, y, z, w, d, h, r, up=1): G.poly([(x - w / 2, y, z), (x + w / 2, y, z), (x + r, y + up * h, z)], 'lath', n=(0, 0, 1)); G.poly([(x - w / 2, y, z - d), (x + w / 2, y, z - d), (x + r, y + up * h, z - d)], 'lath', n=(0, 0, -1)); G.poly([(x + w / 2, y, z), (x + w / 2, y, z - d), (x + r, y + up * h, z - d), (x + r, y + up * h, z)], 'lath'); G.poly([(x - w / 2, y, z), (x - w / 2, y, z - d), (x + r, y + up * h, z - d), (x + r, y + up * h, z)], 'lath')
 G.box((1.215, .72, ZB + .055), (.095, 1.45, .03), 'trim', rot=(2, 0, 5.5), bevel=.006); G.box((1.10, 1.62, ZB + .05), (.095, .42, .03), 'trim', rot=(3, 0, 24), bevel=.006)
 for k in range(5): spl(1.145 + k * .02 - .035, 1.435, ZB + .07, .022, .02, random.uniform(.05, .17), random.uniform(-.02, .02))
-G.box((2.62, 2.47, ZB + .06), (1.35, .1, .03), 'trim', rot=(4, 2, -9), bevel=.006); G.box((3.335, 1.07, ZB + .03), (.095, 2.14, .035), 'trim', rot=(0, 0, -.8), bevel=.006)
-for k in range(4): G.box((1.955 - random.uniform(.0, .06), 2.545 + k * .021, ZB + .06), (random.uniform(.05, .15), .018, .02), 'lath', rot=(4, 2, -9 + random.uniform(-6, 6)), along=0)
+G.box((2.66, 2.43, ZB + .06), (1.35, .1, .03), 'trim', rot=(4, 2, -13), bevel=.006); G.box((3.335, 1.07, ZB + .03), (.095, 2.14, .035), 'trim', rot=(0, 0, -.8), bevel=.006)
+for k in range(4): G.box((1.995 - random.uniform(.0, .06), 2.55 + k * .021, ZB + .06), (random.uniform(.05, .15), .018, .02), 'lath', rot=(4, 2, -13 + random.uniform(-6, 6)), along=0)
 for y in (.32, 2.0): G.box((3.30, y, ZB + .052), (.03, .09, .012), 'brass', bevel=.002)
 # rubble at the sides
 for i in range(46):
@@ -164,7 +168,7 @@ for i in range(46):
     if random.random() < .72: G.box((x, r * .28, z), (r * 1.6, r * .5, r * 1.2), 'plaster', rot=(random.uniform(-9, 9), random.uniform(0, 180), random.uniform(-9, 9)), bevel=r * .12, jit=1)
     else: G.box((x, .008, z), (random.uniform(.06, .2), .007, .025), 'lath', rot=(0, random.uniform(0, 180), random.uniform(0, 4)), along=0)
 # rug: thin, real edge, a little wavy
-R = Geo(); nx, nz = 48, 34; rx, rz, rw, rd = .1, .5, 3.5, 2.5
+R = Geo(); nx, nz = 32, 22; rx, rz, rw, rd = .1, .5, 3.5, 2.5
 def rp(i, j):
     u, v = i / nx, j / nz; e = min(u, 1 - u, v, 1 - v); x = rx + (u - .5) * rw + .014 * noise.noise(Vector((v * 6, 3 if u < .5 else 8, 0))) * (abs(u - .5) * 2) ** 3; z = rz + (v - .5) * rd + .014 * noise.noise(Vector((u * 7, 1 if v < .5 else 5, 0))) * (abs(v - .5) * 2) ** 3
     return Vector((x, .011 + max(0, .012 * noise.noise(Vector((u * 7, v * 6, 2)))) * (e < .09) * (1 - e / .09), z))
@@ -173,7 +177,7 @@ for i in range(nx):
 edge = [(i, 0) for i in range(nx)] + [(nx, j) for j in range(nz)] + [(i, nz) for i in range(nx, 0, -1)] + [(0, j) for j in range(nz, 0, -1)]
 for a, b in zip(edge, edge[1:] + edge[:1]): A, B = rp(*a), rp(*b); uv = lambda c: (c[0] / nx, 1 - c[1] / nz); R.poly([A, B, Vector((B.x, 0, B.z)), Vector((A.x, 0, A.z))], 'rug', [uv(a), uv(b), uv(b), uv(a)], n=((A + B) / 2 - Vector((rx, 0, rz))))
 STAT = [W.done('shell_floor', ('floor',)), W.done('shell_walls', ('paper',)), W.done('shell_sage', ('sage',)), W.done('shell_ceiling', ('ceiling',)), W.done('shell_hall', ('hall', 'trim')), R.done('shell_rug'),
-        G.done('shell_panels', ('sage',)), G.done('shell_brick', ('brick',)), G.done('shell_soot', ('soot',)), G.done('shell_wood', ('wood', 'beam')), G.done('shell_trim', ('trim', 'ceiling')), G.done('shell_hole', ('plaster', 'lath', 'paper', 'stone', 'bark')), G.done('shell_dark', ('iron', 'cavity', 'crack')), G.done('shell_brass', ('brass',)), G.done('shell_curtains', ('curtain',), 80)]
+        G.done('shell_panels', ('sage',)), G.done('shell_brick', ('brick',)), G.done('shell_soot', ('soot',)), G.done('shell_wood', ('wood', 'beam')), G.done('shell_trim', ('trim', 'ceiling')), G.done('shell_hole', ('plaster', 'lath', 'paper', 'stone', 'bark')), G.done('shell_dark', ('iron', 'cavity', 'crack')), G.done('shell_brass', ('brass', 'band')), G.done('shell_curtains', ('curtain',), 80)]
 for o in STAT: o['grp'] = 'shell'
 # ---------------- movers modelled here
 K = Geo(); hx, hy = 3.315, 2.08; dw, dh, dt = .92, 2.03, .038          # door leaf, modelled closed (runs to -x from its hinge)
@@ -184,7 +188,7 @@ for sx in (-1, 1):
         for f in (-1, 1): K.box((c[0], y, f * (dt / 2 + .003)), (.29, h, .012), 'trim', bevel=.005); K.box((c[0], y, f * (dt / 2 + .008)), (.2, h - .09, .012), 'trim', bevel=.006)
 for f in (-1, 1): K.cyl((hx - dw + .07, hy - .98, f * dt / 2), (hx - dw + .07, hy - .98, f * (dt / 2 + .045)), .011, 'brass', 10); K.cyl((hx - dw + .07, hy - .98, f * (dt / 2 + .035)), (hx - dw + .07, hy - .98, f * (dt / 2 + .07)), .027, 'brass', 16, .022)
 for y in (hy, hy - 1.68): K.box((hx - .015, y, dt / 2), (.05, .09, .01), 'brass', bevel=.002)
-o = K.done('door_leaf', origin=(hx, hy, 0)); put(o, 'door_leaf', (hx + .02, hy, ZB + .085), ry=97, rx=0); o.matrix_basis = Matrix.Translation(V(hx + .02, hy, ZB + .085)) @ Matrix.Rotation(math.radians(97), 4, 'Z') @ Matrix.Rotation(math.radians(4.5), 4, 'Y')
+o = K.done('door_leaf', origin=(hx, hy, 0)); put(o, 'door_leaf', (hx + .02, hy, ZB + .085), ry=97, rx=0); o.matrix_basis = Matrix.Translation(V(hx + .02, hy, ZB + .085)) @ Matrix.Rotation(math.radians(88), 4, 'Z') @ Matrix.Rotation(math.radians(4.5), 4, 'Y')
 K = Geo(); K.box((0, 0, .004), (.085, .125, .008), 'plastic', bevel=.003); [K.cyl((0, y, .007), (0, y, .0095), .004, 'brass', 8) for y in (-.048, .048)]; o = K.done('switch'); put(o, 'switch', (X, 1.2, -2.2), -90)
 K = Geo(); K.box((0, .006, .012), (.014, .03, .014), 'plastic', rot=(-28, 0, 0), bevel=.003); child(K.done('switch_toggle'), 'switch_toggle', o)
 def stocking(i, x, mat, s, rz):
@@ -249,12 +253,12 @@ one('wooden_bookshelf_worn', 'shelf', (.45, 0, -3.09), 0, 1, 4200)
 with bpy.data.libraries.load(f'{BUILD}/books.blend') as (a, b): b.objects = a.objects
 BK = sorted(b.objects, key=lambda o: o.name); bm_ = BK[0].data.materials[0]; nt = bm_.node_tree; n = nt.nodes.new('ShaderNodeTexImage'); n.image = img(f'{TEX}/books_diff.png'); nt.links.new(n.outputs[0], nt.nodes['Principled BSDF'].inputs['Base Color']); nt.nodes['Principled BSDF'].inputs['Roughness'].default_value = .6
 order = [random.randrange(16) for _ in range(60)]; k = 0; SHX, SHZ = .45, -3.09; bi = 0
-for board, xs in ((1.283, (-.57, -.38, .16, .37)), (.963, (-.55, .02, .4)), (.673, (-.56, -.36, .05, .30)), (.393, (-.5, .1, .33))):
+for board, xs in ((1.283, (-.6, -.33, .06, .34)), (.963, (-.6, -.12, .36)), (.673, (-.59, -.36, .12, .36)), (.393, (-.55, .02, .3))):
     for x0 in xs:
         L = []; x = 0; bs = 1.0 if board != 1.283 else 1.22
-        for j in range(3):
+        for j in range(4):
             o = BK[order[k]].copy(); o.data = o.data.copy(); sc.collection.objects.link(o); k += 1; a, b_ = bb(o); s = bs * random.uniform(.96, 1.1); xf(o, Matrix.Translation(-Vector(((a[0] + b_[0]) / 2, (a[1] + b_[1]) / 2, a[2])))); scale(o, (s * 1.25, s, s)); w = (b_[0] - a[0]) * s * 1.25
-            if j == 2 and random.random() < .45: turn(o, 'z', -random.uniform(3, 7)); a2, b2 = bb(o); xf(o, Matrix.Translation(Vector((x - a2[0], 0, -a2[2])))); w = b2[0] - a2[0]
+            if j == 3 and random.random() < .45: turn(o, 'z', -random.uniform(3, 7)); a2, b2 = bb(o); xf(o, Matrix.Translation(Vector((x - a2[0], 0, -a2[2])))); w = b2[0] - a2[0]
             else: xf(o, Matrix.Translation(Vector((x + w / 2, random.uniform(-.012, .012), 0))))
             x += w + .0015; L.append(o)
         o = join(L); tidy(o); base(o); bi += 1; put(o, f'book_{bi:02d}', (SHX + x0 + x / 2, board, SHZ + .07 + random.uniform(-.03, .03)))
@@ -263,7 +267,7 @@ for o in BK: bpy.data.objects.remove(o)
 one('mantel_clock_01', 'mantelclock', (FX + .02, MT, ZB + .24), 0, 1.35, 3200, key=lambda a, b, m, n: None if 'glass' in m else 'main')
 def cd(which): return dict(node=lambda n: n.startswith('brass_candleholder_0' + which), key=lambda a, b, m, n: None if 'flame' in m else 'main')
 one('brass_candleholders', 'candle_1', (FX - .62, MT, ZB + .25), 8, 1.1, 3400, **cd('2')); one('brass_candleholders', 'candle_2', (FX + .66, MT, ZB + .25), 0, 1.15, 1500, **cd('1'))
-MS = 1.42; mi = ph('ornate_mirror_01', 'mirror', key=lambda a, b, m, n: 'glass' if len(set(np.round((a[1], b[1]), 4))) == 1 and b[0] - a[0] > .4 and a[1] < -.006 else (None if b[0] - a[0] > .4 and b[1] - a[1] < .002 else 'main'), tris=dict(main=4200, glass=200))
+MS = 1.42; mi = ph('ornate_mirror_01', 'mirror', key=lambda a, b, m, n: 'glass' if b[1] - a[1] < .002 and b[0] - a[0] > .4 and a[1] < -.0052 else (None if b[0] - a[0] > .4 and b[1] - a[1] < .002 else 'main'), tris=dict(main=3000, glass=200))
 for o in mi.values(): scale(o, MS); shift(o, (0, -.333 * MS, 0))
 m_ = put(mi['main'], 'mirror', (FX, 2.45, ZB + .012), 0, rx=0); surf('mirror_glass', 1, .04, col=(.86, .86, .84), metal=1.)
 if 'glass' in mi: g_ = mi['glass']; g_.data.materials.clear(); g_.data.materials.append(MATS['mirror_glass']); child(g_, 'mirror_glass', m_)
@@ -276,7 +280,7 @@ def frame(i, a, pos, ry, s, tris, art, drop=lambda m: False, rot=0, tilt=1.5):
     if os.path.exists(pic): n = nt.nodes.new('ShaderNodeTexImage'); n.image = img(pic); nt.links.new(n.outputs[0], b.inputs['Base Color'])
     child(q, f'art_{i}', f); return f
 ART = ['linda', 'toast', 'granny', 'moon']; cv = lambda m, n: 'canvas' in m or 'artwork' in m
-frame(1, 'fancy_picture_frame_02', (-X + .012, 2.36, 1.6), 90, 1.3, 5200, cv); frame(2, 'hanging_picture_frame_01', (X - .012, 2.3, .6), -90, .95, 700, cv); frame(3, 'hanging_picture_frame_03', (.45, 2.56, ZB + .012), 0, 1.0, 3200, cv, tilt=2.5); frame(4, 'fancy_picture_frame_01', (X - .012, 2.38, 2.4), -90, 1.35, 900, cv, rot=90)
+frame(1, 'fancy_picture_frame_02', (-X + .012, 2.36, 1.6), 90, 1.3, 4400, cv); frame(2, 'hanging_picture_frame_01', (X - .012, 2.3, .6), -90, .95, 700, cv); frame(3, 'hanging_picture_frame_03', (.45, 2.56, ZB + .012), 0, 1.0, 3200, cv, tilt=2.5); frame(4, 'fancy_picture_frame_01', (X - .012, 2.38, 2.4), -90, 1.35, 900, cv, rot=90)
 # ---------------- plants, basket, pillows
 pp = ph('potted_plant_02', 'plant', key=lambda a, b, m, n: 'leaves' if 'leaves' in n else ('dirt' if 'dirt' in n else 'pot'), tris=dict(leaves=5200, dirt=300, pot=900))
 bpy.data.objects.remove(pp['dirt']); K = Geo(); surf('soil', .3, .95, tex='bark'); P = [Vector((math.cos(k / 20 * 6.2832) * .195, .315, math.sin(k / 20 * 6.2832) * .195)) for k in range(20)]
@@ -284,4 +288,85 @@ for k in range(20): K.poly([Vector((0, .33, 0)), P[k], P[(k + 1) % 20]], 'soil',
 L = [pp['pot'], pp['leaves'], K.done('soil_')]; o = join(L); o['grp'] = 'mover'; put(o, 'plant', (-3.98, 0, .33), 200)
 one('potted_plant_04', 'potted', (-X - .02, WY0, -.42), 40, .95, 2600)
 bs = ph('wicker_basket_01', 'basket', tris=6500)['main']; scale(bs, (1.15, 1.15, 1.7)); base(bs); K = Geo(); log(K, (-.19, .1, -.035), (.20, .115, -.055), .052, 11); log(K, (-.2, .115, .062), (.185, .1, .05), .046, 11); log(K, (-.17, .185, .01), (.2, .2, -.02), .044, 11); o = join([bs, K.done('blog')]); put(o, 'basket', (-.17, 0, -2.6), 24)
-pl = ph('throw_pillows_01', 'pillow', key=lambda a, b, m, n: 'b' if '02' in n[-3:] else 'a', tris=3000)
+pl = ph('throw_pillows_01', 'pillow', key=lambda a, b, m, n: 'b' if 'pillow02' in n else 'a', tris=3000); bpy.context.view_layer.update()
+def on(o, x, y, z):
+    """three-space point -> height of o's surface under it"""
+    M = o.matrix_basis.inverted(); h, p, _, _ = o.ray_cast(M @ V(x, y, z), M.to_3x3() @ Vector((0, 0, -1))); return (o.matrix_basis @ p).z if h else 0
+def sl(x, z): p = sofa.matrix_basis @ Vector((x, -z, 0)); return p.x, -p.y
+for i, (k, lx, lz, ry) in enumerate((('a', -.66, .10, 22), ('b', .52, .13, -8))):
+    o = pl[k]; base(o); scale(o, .82); x, z = sl(lx, lz); y = min(on(sofa, x, .55, z), .5); turn(o, 'x', -10); a_, b_ = bb(o); xf(o, Matrix.Translation(Vector((0, 0, -a_[2])))); put(o, f'pillow_{i + 1}', (x, y - .012, z), 70 + ry); print('pillow seat', round(y, 3))
+# ---------------- chandelier
+CS = 1.1; ch = ph('Chandelier_02', 'chandelier', key=lambda a, b, m, n: 'glow' if 'bulb' in m or (a[2] > .22 and b[2] < .36 and b[0] - a[0] > .1) else 'main', tris=dict(main=5400, glow=1700))
+for o in ch.values(): xf(o, Matrix.Translation(Vector((0, 0, -.906)))); scale(o, CS)
+c = put(ch['main'], 'chandelier', (0, H, .3), 12); gl = child(ch['glow'], 'chandelier_glow', c)
+bm = bmesh.new(); bm.from_mesh(gl.data); SH = []
+for L in comps(bm):
+    P = np.array([v.co for f in L for v in f.verts])
+    if P[:, 0].max() - P[:, 0].min() > .1: q = c.matrix_basis @ Vector((P.min(0) + P.max(0)) / 2); SH.append((q.x, q.y, q.z))
+bm.free(); print('shades', len(SH), min(v.z for v in [c.matrix_basis @ Vector(p) for p in c.bound_box])); sc['shades'] = [list(map(float, p)) for p in SH]
+# ---------------- the tree: trunk and folded twig cards from the fir atlas, in a bucket
+TX, TZ, TH = -3.45, -2.45, 2.3; rnd = random.Random(3)
+bk = ph('wooden_bucket_01', 'bucket', tris=1800, node=lambda n: 'handle' not in n)['main']; scale(bk, (1.12, 1.12, .98)); base(bk)
+K = Geo(); K.cyl((0, .1, 0), (.012, 1.2, .006), .034, 'bark', 9, .022, cap=False); K.cyl((.012, 1.2, .006), (0, TH - .06, 0), .022, 'bark', 8, .006, cap=False)
+P = [Vector((math.cos(k / 18 * 6.2832) * .17, .295 + rnd.uniform(-.008, .008), math.sin(k / 18 * 6.2832) * .17)) for k in range(18)]
+for k in range(18): K.poly([Vector((0, .325, 0)), P[k], P[(k + 1) % 18]], 'soil', n=(0, 1, 0))
+F = Geo(); NO = []; TIP = []
+def card(p, d, up, s, w=None):
+    """a twig: base p, direction d; two halves folded a little along the spine, tip drooping"""
+    d = d.normalized(); q = d.cross(up).normalized(); n = q.cross(d).normalized(); a = rnd.randrange(2); w = w or s * .96; u0 = a * .5 + .006; R = []
+    for i, t in enumerate((0, .52, 1)): c = p + d * s * t + Vector((0, -1, 0)) * s * .16 * t * t; R.append([(c - q * w / 2 - n * w * .11, (u0, t)), (c, (u0 + .244, t)), (c + q * w / 2 - n * w * .11, (u0 + .488, t))])
+    fl = rnd.random() < .5
+    for i in range(2):
+        for j in range(2): A = [R[i][j], R[i][j + 1], R[i + 1][j + 1], R[i + 1][j]]; F.poly([x[0] for x in A], 'fir', [((2 * u0 + .488 - x[1][0]) if fl else x[1][0], .004 + x[1][1] * .992) for x in A], n=n)
+    TIP.append(tuple(p + d * s * .86 + Vector((0, -.12 * s, 0))))
+y = .44; ring_ = 0; UP = Vector((0, 1, 0)); BR = []
+def radius(y): t = (y - .4) / (TH - .4); return (.80 * (1 - t) ** .82 + .05) * (1 if t > .06 else .93)
+while y < TH - .12:
+    n = max(6, round(11 * (1 - (y - .4) / 2.1) + 4)); ph0 = ring_ * 2.4
+    for i in range(n):
+        a = ph0 + i / n * 6.2832 + rnd.uniform(-.2, .2); L = radius(y) * rnd.uniform(.84, 1.1); yy = y + rnd.uniform(-.035, .035); t = (y - .4) / (TH - .4); el = -.24 + .8 * t + rnd.uniform(-.08, .08); d = Vector((math.cos(a) * math.cos(el), math.sin(el), math.sin(a) * math.cos(el))); o_ = Vector((0, yy, 0)); BR.append((o_, d, L)); m = max(1, round(L / .115))
+        for j in range(m):
+            f = (j + .7) / m; p = o_ + d * L * f + Vector((0, -.12 * L * f * f, 0)); s = .29 * (1.12 - .34 * f) * (.72 + .28 * (1 - t))
+            for sgn in (-1, 1):
+                b = d.copy(); b.rotate(Matrix.Rotation(sgn * rnd.uniform(.62, 1.02), 3, UP)); b.y += rnd.uniform(-.14, .1); card(p, b, UP + Vector((rnd.uniform(-.35, .35), 0, rnd.uniform(-.35, .35))), s * rnd.uniform(.85, 1.1))
+            if j % 2: card(p, d + Vector((0, rnd.uniform(.1, .5), 0)), UP, s * .8)
+        card(o_ + d * (L - .13) + Vector((0, -.12 * L, 0)), d, UP, .25 * (.75 + .25 * (1 - t)))
+        K.cyl(o_, o_ + d * L * .8 + Vector((0, -.08 * L, 0)), .008 * (1 - t) + .004, 'bark', 4, .003, cap=False)
+    y += (.094 if y < 1.35 else .07) + .02 * rnd.random(); ring_ += 1
+for a in range(5): card(Vector((0, TH - .24, 0)), Vector((math.cos(a * 1.26) * .42, 1, math.sin(a * 1.26) * .42)), Vector((math.cos(a * 1.26), .1, math.sin(a * 1.26))), .22)
+tr = K.done('tw'); tr['grp'] = 'mover'; t_ = join([bk, tr]); put(t_, 'tree', (TX, 0, TZ)); fo = F.done('tree_needles', smooth=180); child(fo, 'tree_needles', t_)
+# soft normals: outward from the trunk, so cards don't flicker light/dark
+me = fo.data; no = []
+for v in me.vertices: v.co.x = max(v.co.x, -X + .025 - TX); v.co.y = min(v.co.y, -(ZB + .03) + TZ); v.co.z = max(v.co.z, .1)
+for v in me.vertices: q = Vector((v.co.x, v.co.y, (v.co.z - .9) * .35 + .22)); no.append(tuple(q.normalized()))
+me.normals_split_custom_set_from_vertices(no); print('tree tris', ntri(fo), ntri(t_))
+# fairy lights on a spiral of outer tips; baubles hang a little lower
+pool = [Vector(p) for p in TIP if math.hypot(p[0], p[2]) > radius(p[1]) * .72]; bulbs = []
+for i in range(60):
+    f = (i + .5) / 60; yb = .5 + 1.66 * (1 - (1 - f) ** .5) / 1.0 * .98; a = i * 2.399963; tgt = Vector((math.cos(a) * radius(yb), yb, math.sin(a) * radius(yb))); p = min(pool, key=lambda q: (q - tgt).length + .5 * sum(max(0, .16 - (q - b).length) for b in bulbs)); bulbs.append(p); empty(f'bulb_{i:02d}', p, t_)
+bl = []
+for i in range(16):
+    f = (i + .5) / 16; yb = .56 + 1.4 * (1 - (1 - f) ** .5); a = i * 2.399963 + 1.1; tgt = Vector((math.cos(a) * radius(yb), yb, math.sin(a) * radius(yb))); p = min(pool, key=lambda q: (q - tgt).length + sum(max(0, .12 - (q - b).length) for b in bulbs) + sum(max(0, .3 - (q - b).length) for b in bl)); bl.append(p); empty(f'bauble_{i:02d}', p + Vector((0, -.035, 0)), t_)
+empty('star_at', (0, TH + .02, 0), t_)
+# ---------------- previews only: Linda's stand-in, flames, bulbs, a night outside
+def tmp(o, name): o.name = name; o['grp'] = 'tmp'; return o
+surf('t_linda', 1, .8, col=(.62, .6, .58)); surf('t_bulb', 1, .5, col=(1, .6, .25), emit=28, ecol=(1, .5, .16)); surf('t_flame', 1, 1, col=(0, 0, 0), emit=16, ecol=(1, .3, .05)); surf('t_red', 1, .25, col=(.35, .02, .02)); surf('t_gold', 1, .25, col=(.7, .42, .12), metal=1.)
+def ball(p, r, mat, name, n=2):
+    me = bpy.data.meshes.new(name); b = bmesh.new(); bmesh.ops.create_icosphere(b, subdivisions=n, radius=1); [setattr(f, 'smooth', True) for f in b.faces]; b.to_mesh(me); b.free(); me.materials.append(MATS[mat]); o = bpy.data.objects.new(name, me); sc.collection.objects.link(o); o.matrix_basis = Matrix.Translation(V(p)) @ Matrix.Diagonal((r[0], r[2], r[1], 1)); return tmp(o, name)
+ball((2.3, 1.08, -3.5), (.93, 1.08, 1.05), 't_linda', 't_body', 4); ball((2.3, 1.5, -2.5), (.5, .52, .45), 't_linda', 't_head', 4)
+for s in (-1, 1): ball((2.3 + s * .62, 1.55, -2.62), (.36, .42, .05), 't_linda', 't_ear', 3); ball((2.3 + s * .42, .4, -2.75), (.2, .42, .2), 't_linda', 't_leg', 3)
+T3 = Vector((TX, 0, TZ))
+for i, p in enumerate(bulbs): ball(T3 + p, (.011, .017, .011), 't_bulb', f't_b{i}', 1)
+for i, p in enumerate(bl): ball(T3 + p + Vector((0, -.07, 0)), (.036,) * 3, ('t_red', 't_gold')[i % 2], f't_u{i}', 3)
+for i in range(7): ball((FX - .2 + i * .066 + random.uniform(-.02, .02), .36 + .05 * (i % 3), ZB + .27 + random.uniform(-.05, .05)), (.035, .1 + .035 * (i % 3), .025), 't_flame', f't_f{i}', 2)
+sc['bulbs'] = [list(map(float, V(T3 + p))) for p in bulbs]
+# ---------------- report and save
+for i in range(1, 15):
+    o = next(o for o in bpy.data.objects if o.name.startswith(f'book_{i:02d}') and o.get('grp') == 'mover')
+    if f'book_{i:02d}' in bpy.data.objects and bpy.data.objects[f'book_{i:02d}'] != o: bpy.data.objects[f'book_{i:02d}'].name = 'old'
+    o.name = f'book_{i:02d}'
+bpy.context.view_layer.update(); tot = 0
+for o in sorted(bpy.data.objects, key=lambda o: o.name):
+    if o.type == 'MESH' and o.get('grp') in ('shell', 'mover', 'part', 'view'):
+        t = ntri(o); tot += t; P = [o.matrix_world @ Vector(c) for c in o.bound_box]; q = [three(p) for p in P]; mn = [min(v[i] for v in q) for i in range(3)]; mx = [max(v[i] for v in q) for i in range(3)]; w = '' if o['grp'] == 'shell' or (mn[0] > -4.42 and mx[0] < 4.42 and mn[2] > -3.42 and mn[1] > -.004) else '  <-- pokes out'; print('OBJ', o['grp'], o.name, t, [round(v, 2) for v in mn], [round(v, 2) for v in mx], w)
+print('TOTAL tris', tot); bpy.ops.wm.save_as_mainfile(filepath=f'{BUILD}/scene.blend')

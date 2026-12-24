@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Big Linda’s White Elephant</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<meta name="description" content="Six badly behaved animals, six terrible presents, and one elephant stuck in the doorway. A white elephant party you can play in the browser.">
+<meta name="theme-color" content="#1c1410">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta property="og:title" content="Big Linda’s White Elephant">
+<meta property="og:description" content="Six badly behaved animals, six terrible presents, one elephant stuck in the doorway.">
+<meta property="og:type" content="website">
+<meta property="og:image" content="https://big-linda.pages.dev/og.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="/favicon.png" type="image/png">
+<link rel="apple-touch-icon" href="/icon-180.png">
+<link rel="preload" href="/fonts/kavoon.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/fonts/grandstander-700.woff2" as="font" type="font/woff2" crossorigin>
+</head>
+<body data-mode="load">
+<canvas id="c" aria-label="Linda’s living room. Tap anything to poke it."></canvas>
+<h1 id="logo"><span>Big Linda’s</span> <b>White Elephant</b></h1>
+<div id="load" role="progressbar" aria-label="Loading" aria-valuemin="0" aria-valuemax="100"><i></i></div>
+
+<section id="title" aria-label="Start">
+  <div id="who"><button id="prev" class="ic" aria-label="Previous animal"><svg viewBox="0 0 24 24"><path d="M14.5 5.5 8 12l6.500 6.500"/></svg></button><p id="whoText" aria-live="polite"><b></b><span></span></p><button id="next" class="ic" aria-label="Next animal"><svg viewBox="0 0 24 24"><path d="M9.500 5.500 16 12l-6.500 6.500"/></svg></button></div>
+  <div id="go"><button id="tut" class="big">Tutorial</button><button id="play" class="big hot">Free Play</button></div>
+</section>
+
+<ol id="chips" aria-label="Guests"></ol>
+<nav id="sys"><button id="snd" class="ic" aria-label="Sound" aria-pressed="true"><svg viewBox="0 0 24 24"><path d="M4 9.500v5h3.500L12 18.500v-13L7.500 9.500z"/><path class="on" d="M15 9.200q2 2.800 0 5.600M17.600 7q3.600 5 0 10"/><path class="off" d="m15.500 9.500 5 5m0-5-5 5"/></svg></button><button id="home" class="ic" aria-label="Back to the start"><svg viewBox="0 0 24 24"><path d="M4 11.500 12 5l8 6.500M6.500 10v9h11v-9M10.500 19v-5h3v5"/></svg></button></nav>
+<p id="say" aria-live="polite"></p>
+<div id="bang" aria-hidden="true"></div>
+<div id="wants" aria-hidden="true"></div>
+
+<div id="acts">
+  <button id="aGrab"><svg viewBox="0 0 24 24"><path d="M7.500 12.500V6.800a1.400 1.400 0 0 1 2.800 0V11m0-5.200V5a1.400 1.400 0 0 1 2.800 0v6m0-4.700a1.400 1.400 0 0 1 2.800 0V12m0-3.200a1.400 1.400 0 0 1 2.800 0V14c0 4-2.300 6.500-5.800 6.500-3 0-4.400-1.300-5.800-3.800l-2.300-3.900c-.7-1.300 1-2.400 2-1.300l1.700 2"/></svg><span>Grab</span><kbd>E</kbd></button>
+  <button id="aUse"><svg viewBox="0 0 24 24"><path d="M12 3.500v4M12 16.500v4M3.500 12h4M16.500 12h4M6 6l2.700 2.700M15.300 15.300 18 18M18 6l-2.700 2.700M8.700 15.300 6 18"/></svg><span>Use</span><kbd>F</kbd></button>
+  <button id="aSpecial"><svg viewBox="0 0 24 24"></svg><span>Chomp</span><kbd>Q</kbd></button>
+  <button id="aJump"><svg viewBox="0 0 24 24"><path d="M12 15V4.500M7.500 9 12 4.500 16.500 9M6 19.500h12"/></svg><span>Jump</span><kbd class="w">Space</kbd></button>
+</div>
+<div id="stick" aria-hidden="true"><i></i></div>
+
+<section id="done" aria-label="After the tutorial" hidden><p>That was the lesson.</p><button id="dPlay" class="big hot">Free Play</button></section>
+<section id="photo" aria-label="Family photo" hidden>
+  <figure><img id="pic" alt="The family photo, taken mid-sneeze"><figcaption id="cap"></figcaption></figure>
+  <ol id="rank"></ol>
+  <div class="row"><button id="stay" class="big">Stay a while</button><button id="again" class="big hot">Again</button></div>
+</section>
+<noscript>Linda needs JavaScript. She’s also stuck, but that’s separate.</noscript>
+<script type="module" src="/src/main.ts"></script>
+</body>
+</html>

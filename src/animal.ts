@@ -79,7 +79,7 @@ export class Animal {
     if (n === null) return
     const c = this.def.crown, g = this.crown = new Group(), hex = CROWN[this.who]
     g.add(new Mesh(crownGeo, flatPaint(hex, { side: 2 })), new Mesh(crownGeo, flatPaint(this.def.ink, { outline: true })))
-    const cv = document.createElement('canvas'); cv.width = 192; cv.height = 96; const x = cv.getContext('2d')!; x.font = '900 92px "Londrina Solid", sans-serif'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.lineWidth = 14; x.strokeStyle = this.def.ink; x.lineJoin = 'round'; x.strokeText(String(n), 96, 52); x.fillStyle = '#fffaf0'; x.fillText(String(n), 96, 52)
+    const cv = document.createElement('canvas'); cv.width = 192; cv.height = 96; const x = cv.getContext('2d')!; x.font = '900 92px Grandstander, sans-serif'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.lineWidth = 14; x.strokeStyle = this.def.ink; x.lineJoin = 'round'; x.strokeText(String(n), 96, 52); x.fillStyle = '#fffaf0'; x.fillText(String(n), 96, 52)
     const tx = new CanvasTexture(cv); tx.colorSpace = SRGBColorSpace
     g.add(new Mesh(badgeGeo, new MeshBasicMaterial({ map: tx, transparent: true, side: DoubleSide, toneMapped: false, depthWrite: false })))
     g.position.set(c[0], c[1] - this.def.neck[1], c[2] - this.def.neck[2]); g.scale.setScalar(c[3]); g.rotation.set(-0.08, 0, 0.1); this.headG.add(g)
