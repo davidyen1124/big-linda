@@ -5,19 +5,19 @@
 },
 "elephant_trumpet_2": {
 "file": "elephant_trumpet_2.m4a",
-"dur": 1.12
+"dur": 1.571
 },
 "elephant_trumpet_3": {
 "file": "elephant_trumpet_3.m4a",
-"dur": 1.18
+"dur": 0.975
 },
 "elephant_rumble_1": {
 "file": "elephant_rumble_1.m4a",
-"dur": 4.0
+"dur": 1.605
 },
 "elephant_rumble_2": {
 "file": "elephant_rumble_2.m4a",
-"dur": 2.364
+"dur": 2.029
 },
 "elephant_sneeze": {
 "file": "elephant_sneeze.m4a",
@@ -25,15 +25,15 @@
 },
 "croc_1": {
 "file": "croc_1.m4a",
-"dur": 1.997
+"dur": 1.735
 },
 "croc_2": {
 "file": "croc_2.m4a",
-"dur": 1.943
+"dur": 1.016
 },
 "croc_3": {
 "file": "croc_3.m4a",
-"dur": 1.9
+"dur": 1.462
 },
 "chomp_1": {
 "file": "chomp_1.m4a",
@@ -49,7 +49,7 @@
 },
 "hen_2": {
 "file": "hen_2.m4a",
-"dur": 0.46
+"dur": 0.332
 },
 "hen_3": {
 "file": "hen_3.m4a",
@@ -69,23 +69,23 @@
 },
 "giraffe_1": {
 "file": "giraffe_1.m4a",
-"dur": 1.25
+"dur": 1.174
 },
 "giraffe_2": {
 "file": "giraffe_2.m4a",
-"dur": 0.55
+"dur": 0.454
 },
 "moose_1": {
 "file": "moose_1.m4a",
-"dur": 2.297
+"dur": 1.387
 },
 "moose_2": {
 "file": "moose_2.m4a",
-"dur": 1.953
+"dur": 1.131
 },
 "moose_3": {
 "file": "moose_3.m4a",
-"dur": 1.288
+"dur": 1.024
 },
 "sheep_1": {
 "file": "sheep_1.m4a",
@@ -117,7 +117,7 @@
 },
 "frog_4": {
 "file": "frog_4.m4a",
-"dur": 0.335
+"dur": 0.494
 },
 "tongue": {
 "file": "tongue.m4a",
@@ -129,7 +129,7 @@
 },
 "rat_2": {
 "file": "rat_2.m4a",
-"dur": 0.55
+"dur": 0.613
 },
 "crunch_eat_1": {
 "file": "crunch_eat_1.m4a",
@@ -137,7 +137,7 @@
 },
 "crunch_eat_2": {
 "file": "crunch_eat_2.m4a",
-"dur": 0.651
+"dur": 0.49
 },
 "crunch_eat_3": {
 "file": "crunch_eat_3.m4a",
@@ -169,7 +169,7 @@
 },
 "snore_2": {
 "file": "snore_2.m4a",
-"dur": 1.22
+"dur": 0.84
 },
 "rip_1": {
 "file": "rip_1.m4a",
@@ -193,11 +193,11 @@
 },
 "rip_big_1": {
 "file": "rip_big_1.m4a",
-"dur": 1.2
+"dur": 0.957
 },
 "rip_big_2": {
 "file": "rip_big_2.m4a",
-"dur": 0.818
+"dur": 0.747
 },
 "crumple_1": {
 "file": "crumple_1.m4a",
@@ -209,19 +209,19 @@
 },
 "shake_box_1": {
 "file": "shake_box_1.m4a",
-"dur": 0.745
+"dur": 0.83
 },
 "shake_box_2": {
 "file": "shake_box_2.m4a",
-"dur": 0.75
+"dur": 0.93
 },
 "shake_box_3": {
 "file": "shake_box_3.m4a",
-"dur": 0.798
+"dur": 0.686
 },
 "shake_soft": {
 "file": "shake_soft.m4a",
-"dur": 1.062
+"dur": 0.816
 },
 "shake_glass": {
 "file": "shake_glass.m4a",
@@ -233,7 +233,7 @@
 },
 "thud_box_1": {
 "file": "thud_box_1.m4a",
-"dur": 0.32
+"dur": 0.475
 },
 "thud_box_2": {
 "file": "thud_box_2.m4a",
@@ -241,7 +241,7 @@
 },
 "thud_box_3": {
 "file": "thud_box_3.m4a",
-"dur": 0.353
+"dur": 0.28
 },
 "pop_1": {
 "file": "pop_1.m4a",
@@ -313,7 +313,7 @@
 },
 "whoosh_3": {
 "file": "whoosh_3.m4a",
-"dur": 0.398
+"dur": 0.196
 },
 "whoosh_4": {
 "file": "whoosh_4.m4a",
@@ -321,23 +321,23 @@
 },
 "slap_1": {
 "file": "slap_1.m4a",
-"dur": 0.18
+"dur": 0.298
 },
 "slap_2": {
 "file": "slap_2.m4a",
-"dur": 0.134
+"dur": 0.282
 },
 "splat_1": {
 "file": "splat_1.m4a",
-"dur": 0.699
+"dur": 0.606
 },
 "splat_2": {
 "file": "splat_2.m4a",
-"dur": 0.234
+"dur": 0.529
 },
 "splat_3": {
 "file": "splat_3.m4a",
-"dur": 0.22
+"dur": 0.376
 },
 "squish_1": {
 "file": "squish_1.m4a",
@@ -349,7 +349,7 @@
 },
 "squish_3": {
 "file": "squish_3.m4a",
-"dur": 0.6
+"dur": 0.481
 },
 "bonk_1": {
 "file": "bonk_1.m4a",
@@ -377,35 +377,35 @@
 },
 "step_wood_1": {
 "file": "step_wood_1.m4a",
-"dur": 0.24
+"dur": 0.243
 },
 "step_wood_2": {
 "file": "step_wood_2.m4a",
-"dur": 0.236
+"dur": 0.264
 },
 "step_wood_3": {
 "file": "step_wood_3.m4a",
-"dur": 0.24
+"dur": 0.233
 },
 "step_wood_4": {
 "file": "step_wood_4.m4a",
-"dur": 0.2
+"dur": 0.214
 },
 "step_wood_5": {
 "file": "step_wood_5.m4a",
-"dur": 0.24
+"dur": 0.25
 },
 "step_rug_1": {
 "file": "step_rug_1.m4a",
-"dur": 0.137
+"dur": 0.257
 },
 "step_rug_2": {
 "file": "step_rug_2.m4a",
-"dur": 0.164
+"dur": 0.245
 },
 "stretch_1": {
 "file": "stretch_1.m4a",
-"dur": 0.796
+"dur": 0.759
 },
 "stretch_2": {
 "file": "stretch_2.m4a",
@@ -413,19 +413,19 @@
 },
 "snap": {
 "file": "snap.m4a",
-"dur": 0.138
+"dur": 0.201
 },
 "clap_paws": {
 "file": "clap_paws.m4a",
-"dur": 0.144
+"dur": 0.728
 },
 "cheer_1": {
 "file": "cheer_1.m4a",
-"dur": 1.796
+"dur": 2.093
 },
 "cheer_2": {
 "file": "cheer_2.m4a",
-"dur": 1.095
+"dur": 1.753
 },
 "gasp": {
 "file": "gasp.m4a",
@@ -453,15 +453,15 @@
 },
 "wood_knock_3": {
 "file": "wood_knock_3.m4a",
-"dur": 0.2
+"dur": 0.162
 },
 "furniture_scrape_1": {
 "file": "furniture_scrape_1.m4a",
-"dur": 1.199
+"dur": 0.803
 },
 "furniture_scrape_2": {
 "file": "furniture_scrape_2.m4a",
-"dur": 1.2
+"dur": 1.24
 },
 "wood_crash_1": {
 "file": "wood_crash_1.m4a",
@@ -505,7 +505,7 @@
 },
 "pillow_1": {
 "file": "pillow_1.m4a",
-"dur": 0.345
+"dur": 0.42
 },
 "pillow_2": {
 "file": "pillow_2.m4a",
@@ -533,7 +533,7 @@
 },
 "tree_shake_1": {
 "file": "tree_shake_1.m4a",
-"dur": 1.165
+"dur": 1.08
 },
 "tree_shake_2": {
 "file": "tree_shake_2.m4a",
@@ -541,15 +541,15 @@
 },
 "tree_fall": {
 "file": "tree_fall.m4a",
-"dur": 4.596
+"dur": 1.508
 },
 "fire_whoosh_1": {
 "file": "fire_whoosh_1.m4a",
-"dur": 0.48
+"dur": 0.676
 },
 "fire_whoosh_2": {
 "file": "fire_whoosh_2.m4a",
-"dur": 0.72
+"dur": 1.082
 },
 "clock_chime": {
 "file": "clock_chime.m4a",
@@ -573,7 +573,7 @@
 },
 "power_on": {
 "file": "power_on.m4a",
-"dur": 1.4
+"dur": 1.321
 },
 "snow_gust": {
 "file": "snow_gust.m4a",
@@ -581,11 +581,11 @@
 },
 "window_1": {
 "file": "window_1.m4a",
-"dur": 1.222
+"dur": 0.925
 },
 "window_2": {
 "file": "window_2.m4a",
-"dur": 1.499
+"dur": 0.921
 },
 "creak_1": {
 "file": "creak_1.m4a",
@@ -593,27 +593,27 @@
 },
 "creak_2": {
 "file": "creak_2.m4a",
-"dur": 0.793
+"dur": 0.71
 },
 "creak_3": {
 "file": "creak_3.m4a",
-"dur": 1.3
+"dur": 0.929
 },
 "plaster_1": {
 "file": "plaster_1.m4a",
-"dur": 1.095
+"dur": 1.087
 },
 "plaster_2": {
 "file": "plaster_2.m4a",
-"dur": 1.4
+"dur": 1.07
 },
 "wall_crack_1": {
 "file": "wall_crack_1.m4a",
-"dur": 0.549
+"dur": 0.745
 },
 "wall_crack_2": {
 "file": "wall_crack_2.m4a",
-"dur": 0.764
+"dur": 0.528
 },
 "tv_static": {
 "file": "tv_static.m4a",
@@ -637,7 +637,7 @@
 },
 "doorbell": {
 "file": "doorbell.m4a",
-"dur": 2.645
+"dur": 2.031
 },
 "camera": {
 "file": "camera.m4a",
@@ -645,7 +645,7 @@
 },
 "flash": {
 "file": "flash.m4a",
-"dur": 0.747
+"dur": 1.011
 },
 "drumroll": {
 "file": "drumroll.m4a",
@@ -657,11 +657,11 @@
 },
 "megaphone_1": {
 "file": "megaphone_1.m4a",
-"dur": 1.3
+"dur": 1.003
 },
 "megaphone_2": {
 "file": "megaphone_2.m4a",
-"dur": 0.637
+"dur": 0.941
 },
 "duck_1": {
 "file": "duck_1.m4a",
@@ -669,7 +669,7 @@
 },
 "duck_2": {
 "file": "duck_2.m4a",
-"dur": 0.2
+"dur": 0.502
 },
 "duck_3": {
 "file": "duck_3.m4a",
@@ -689,7 +689,7 @@
 },
 "plunger_1": {
 "file": "plunger_1.m4a",
-"dur": 0.226
+"dur": 0.248
 },
 "plunger_2": {
 "file": "plunger_2.m4a",
@@ -697,35 +697,35 @@
 },
 "cannon": {
 "file": "cannon.m4a",
-"dur": 2.096
+"dur": 1.609
 },
 "fuse": {
 "file": "fuse.m4a",
-"dur": 2.0
+"dur": 0.78
 },
 "pump_1": {
 "file": "pump_1.m4a",
-"dur": 0.73
+"dur": 0.389
 },
 "pump_2": {
 "file": "pump_2.m4a",
-"dur": 0.6
+"dur": 0.321
 },
 "pump_3": {
 "file": "pump_3.m4a",
-"dur": 0.62
+"dur": 0.407
 },
 "deflate": {
 "file": "deflate.m4a",
-"dur": 1.739
+"dur": 1.541
 },
 "stone_slam_1": {
 "file": "stone_slam_1.m4a",
-"dur": 0.4
+"dur": 0.665
 },
 "stone_slam_2": {
 "file": "stone_slam_2.m4a",
-"dur": 0.588
+"dur": 0.665
 },
 "mousetrap": {
 "file": "mousetrap.m4a",
@@ -737,11 +737,11 @@
 },
 "ukulele_2": {
 "file": "ukulele_2.m4a",
-"dur": 0.82
+"dur": 0.937
 },
 "ukulele_3": {
 "file": "ukulele_3.m4a",
-"dur": 0.398
+"dur": 0.827
 },
 "ukulele_4": {
 "file": "ukulele_4.m4a",
@@ -749,7 +749,7 @@
 },
 "alarm_tick": {
 "file": "alarm_tick.m4a",
-"dur": 1.0
+"dur": 1.01
 },
 "neigh": {
 "file": "neigh.m4a",
@@ -757,7 +757,7 @@
 },
 "chest_open": {
 "file": "chest_open.m4a",
-"dur": 0.817
+"dur": 0.83
 },
 "chest_bite": {
 "file": "chest_bite.m4a",
@@ -765,23 +765,23 @@
 },
 "microwave_ding": {
 "file": "microwave_ding.m4a",
-"dur": 0.697
+"dur": 0.499
 },
 "water_splash_1": {
 "file": "water_splash_1.m4a",
-"dur": 0.7
+"dur": 0.73
 },
 "water_splash_2": {
 "file": "water_splash_2.m4a",
-"dur": 0.333
+"dur": 0.824
 },
 "tyre_bounce_1": {
 "file": "tyre_bounce_1.m4a",
-"dur": 0.308
+"dur": 0.317
 },
 "tyre_bounce_2": {
 "file": "tyre_bounce_2.m4a",
-"dur": 0.391
+"dur": 0.392
 },
 "ui_tap": {
 "file": "ui_tap.m4a",
@@ -789,7 +789,7 @@
 },
 "ui_page_1": {
 "file": "ui_page_1.m4a",
-"dur": 0.794
+"dur": 0.449
 },
 "ui_page_2": {
 "file": "ui_page_2.m4a",
@@ -841,10 +841,10 @@
 },
 "clock_tick_loop": {
 "file": "clock_tick_loop.m4a",
-"dur": 2.107,
+"dur": 2.12,
 "loop": [
 0.06,
-2.047
+2.06
 ]
 },
 "wind_loop": {
@@ -865,10 +865,10 @@
 },
 "extinguisher_loop": {
 "file": "extinguisher_loop.m4a",
-"dur": 1.12,
+"dur": 0.61,
 "loop": [
 0.06,
-1.06
+0.55
 ]
 },
 "fan_loop": {
@@ -881,10 +881,10 @@
 },
 "fly_loop": {
 "file": "fly_loop.m4a",
-"dur": 4.12,
+"dur": 1.97,
 "loop": [
 0.06,
-4.06
+1.91
 ]
 },
 "alarm_loop": {

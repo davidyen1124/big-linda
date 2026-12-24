@@ -3,6 +3,8 @@ interface Clip { file: string; dur: number; loop?: [number, number] }
 interface PlayOpts { v?: number; r?: number; x?: number; delay?: number; max?: number }
 type Loop = { src: AudioBufferSourceNode; g: GainNode; name: string }
 const rnd = (a: number, b: number) => a + Math.random() * (b - a)
+/** Raise this when clips change, so no browser mixes old clips with new loop points. */
+const VER = '?v=2'
 export class Sound {
   ctx: AudioContext | null = null; on = true; private master!: GainNode; private fx!: GainNode; private mus!: GainNode
   private idx: Record<string, Clip> = {}; private takes = new Map<string, string[]>(); private buf = new Map<string, AudioBuffer>(); private last = new Map<string, number>(); private lastTake = new Map<string, number>()
@@ -35,10 +37,10 @@ export class Sound {
   /** Fetches the files; decoding waits for the first tap. */
   async fetchAll() {
     const base = new URL('audio/', document.baseURI)
-    try { this.idx = await (await fetch(new URL('index.json', base))).json() } catch { return }
+    try { this.idx = await (await fetch(new URL('index.json' + VER, base))).json() } catch { return }
     for (const n of Object.keys(this.idx)) { const k = n.replace(/_\d+$/, ''); if (!this.takes.has(k)) this.takes.set(k, []); this.takes.get(k)!.push(n); if (k !== n && !this.takes.has(n)) this.takes.set(n, [n]) }
     const names = Object.keys(this.idx).sort((a, b) => +a.startsWith('music') - +b.startsWith('music')); let i = 0
-    await Promise.all(Array.from({ length: 8 }, async () => { while (i < names.length) { const n = names[i++]; try { this.data.set(n, await (await fetch(new URL(this.idx[n].file, base))).arrayBuffer()); if (this.ctx) await this.decode(n) } catch { /* a missing clip is silent */ } } }))
+    await Promise.all(Array.from({ length: 8 }, async () => { while (i < names.length) { const n = names[i++]; try { this.data.set(n, await (await fetch(new URL(this.idx[n].file + VER, base))).arrayBuffer()); if (this.ctx) await this.decode(n) } catch { /* a missing clip is silent */ } } }))
   }
   private async decode(n: string) { const d = this.data.get(n); if (!d || !this.ctx || this.buf.has(n)) return; try { this.buf.set(n, await this.ctx.decodeAudioData(d.slice(0))); if (this.wantMusic === n && !this.music) { this.wantMusic = ''; this.song(n) } } catch { this.data.delete(n) } }
   private async load() { for (const n of [...this.data.keys()]) await this.decode(n) }
