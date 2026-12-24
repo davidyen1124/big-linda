@@ -35,3 +35,6 @@ Any change in `scene.py` moves the lightmap UVs: export and bake everything agai
 - Poly Haven's clock, alarm clock and picture glass is opaque black in glTF (no transmission): dropped.
 - `fir_sapling` needles are real geometry (150k triangles). The tree is built from `fir_sapling_medium`'s twig images on folded cards instead.
 - gltf-transform skips UVs outside 0-1 when quantising, so tiling UVs stay float.
+- Every lightmap is baked with margin 0. Blender's own margin is added per object and overwrites the edge texels of neighbouring islands (this was the slit on the armchair and the light lines on the mouldings). `mask.py` writes which texels are covered, `Tools/fill.py` fills all the others from the nearest baked texel out to the atlas border, and only then comes the denoiser. `bakes.sh` runs all three.
+- A diffuse bake divides light by surface colour, and the TV came out completely black: `bake.py` floors the colour at 0.02 while baking.
+- Floor, walls and ceiling are split at z = 6.4 (`ZN` in `scene.py`), behind the camera, never in view of it.

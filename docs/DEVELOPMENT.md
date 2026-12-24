@@ -15,6 +15,7 @@ rebuilt and baked, `docs/SOUND-notes.md` where the sounds come from.
 | `src/host.ts`, `src/linda.ts` | Linda’s behaviour (a queue of trunk jobs) and her body |
 | `src/room.ts` | the baked room, light switching, everything that can be poked |
 | `src/paint.ts`, `src/animal.ts`, `src/parts.ts` | the drawn look, bending bodies, faces |
+| `src/warm.ts` | draws everything once behind the loading bar, so no shader is built during play |
 | `src/fx.ts`, `src/sound.ts`, `src/ui.ts`, `src/input.ts` | paper, words, puddles · sound · buttons · keys and thumbs |
 
 ## Things to know

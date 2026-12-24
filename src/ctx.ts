@@ -1,5 +1,5 @@
 // The one shared bag everything reaches into, so modules don't import each other in circles.
-import type { Object3D, PerspectiveCamera, Scene, Vector3, WebGLRenderer } from 'three'
+import type { PerspectiveCamera, Scene, Vector3, WebGLRenderer } from 'three'
 import type { Fx } from './fx'
 import type { Guest } from './guest'
 import type { Linda } from './linda'
@@ -21,6 +21,5 @@ export const X = {
   /** The party's rules. grab: may g pick this up now? steal: g reaches for what v is holding. */
   grab: (_g: Guest, _t: Thing): boolean => true, steal: (g: Guest, v: Guest) => { g.tugWith(v) }, rip: (_g: Guest, _t: Thing) => {},
   /** A present's model just arrived. */
-  onGift: (_id: string, _o: Object3D) => {},
   onUse: (_g: Guest, _t: Thing) => {}, onHit: (_g: Guest, _by: Guest | null) => {}, onPoke: (_what: string) => {}, onMove: (_g: Guest) => {}, onThrow: (_g: Guest, _t: Thing) => {}, onTake: (_g: Guest, _t: Thing) => {},
 }

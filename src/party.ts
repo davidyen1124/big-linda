@@ -65,6 +65,8 @@ export function lineUp() { const tall = innerWidth / innerHeight < 0.8; X.guests
 export function choose(first = false) { let pool = GIFT_IDS.filter((g) => !P.used.includes(g)); if (pool.length < 6) { P.used = []; pool = [...GIFT_IDS] } const stars = ['megaphone', 'cannon', 'cake', 'chest', 'boombox', 'extinguisher', 'fan', 'duck', 'horse', 'cat', 'microwave', 'ukulele'], duds = ['onion', 'trash', 'bust', 'plunger', 'rat', 'wetfloor']; const take = (from: string[], n: number) => { const o: string[] = []; const p = from.filter((g) => pool.includes(g)); while (o.length < n && p.length) o.push(p.splice(Math.floor(rand(p.length)), 1)[0]); return o }; const a = take(stars, first ? 4 : 3), b = take(duds, 1); const rest = pool.filter((g) => !a.includes(g) && !b.includes(g)); while (a.length + b.length < 6 && rest.length) a.push(rest.splice(Math.floor(rand(rest.length)), 1)[0]); const ids = [...a, ...b].sort(() => Math.random() - 0.5); P.used.push(...ids); return ids }
 let next: string[] | null = null
 /** Fetches the next party's presents ahead of time. */
+/** The presents picked for the next party. */
+export const coming = () => next ?? []
 export const preload = async () => { next ??= choose(P.used.length === 0); await Promise.all(next.map(loadGift)) }
 export async function party() {
   await preload(); const ids = next!; next = null; wipe(); P.mode = 'party'; AI.mode = 'line'; X.song = 'music_party'; S.song('music_party'); const seats = X.guests.map((g) => g.n).sort(() => Math.random() - 0.5)

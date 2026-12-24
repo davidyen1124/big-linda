@@ -14,7 +14,7 @@ const LINE: Record<Who, string> = { keith: 'Bites. Then asks.', brenda: 'Lays eg
 const MOVE: Record<Who, [string, string]> = {
   keith: ['Chomp', 'M3 8.500c5-5 13-5 18 0l-3 3-3-3-3 3-3-3-3 3zM3 15.500c5 5 13 5 18 0l-3-3-3 3-3-3-3 3-3-3z'], brenda: ['Eggs', 'M12 3.800c3.200 0 6 5.400 6 9.400a6 6 0 0 1-12 0c0-4 2.800-9.400 6-9.400zM8.800 13.500a3.200 3.200 0 0 0 2.600 3.200'], paul: ['Neck', 'M7 20.500V11a4 4 0 0 1 4-4h5.500l2.500 1.800-1.800 2.200H12v9.500M12.500 7V4M15 7V4.500'], norman: ['Charge', 'M12 20v-5M12 15c-4.500 0-7.500-2.500-8.500-7l3 2.500L6.500 5l3.300 4M12 15c4.500 0 7.500-2.500 8.500-7l-3 2.500.0-5.500-3.300 4'], susan: ['Roll', 'M19.500 12a7.500 7.500 0 1 1-2.600-5.700M17.500 3v3.800h-3.800M12 9a3 3 0 1 0 3 3'], doug: ['Tongue', 'M4 7.500c4.500 3.500 11.500 3.500 16 0M9 9.800V16a3 3 0 0 0 6 0V9.800M12 10.500v5'],
 }
-export const faces: Record<string, string> = {}, thumbs: Record<string, string> = {}
+export const faces: Record<string, string> = {}, thumbs: Record<string, string> = Object.fromEntries(Object.keys(GIFTS).map((id) => [id, `art/gifts/${id}.webp`]))
 export const UI = { onTutorial: () => {}, onPlay: () => {}, onHome: () => {}, onStay: () => {}, onPick: (_: number) => {} }
 const B: Record<Act, HTMLButtonElement> = {} as any
 let chips: { li: HTMLElement; em: HTMLElement; g: HTMLImageElement }[] = [], wants: HTMLElement[] = []

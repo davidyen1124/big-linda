@@ -84,7 +84,7 @@ function* chest(g: Guest, t: Thing): Co {
 // ───────── loading and wrapping
 export let SIZES: Record<string, { size: [number, number, number]; parts: string[] }> = {}
 const cache: Record<string, Object3D> = {}
-export async function loadGift(id: string) { if (!Object.keys(SIZES).length) SIZES = await (await fetch(new URL('m/gifts/index.json', document.baseURI))).json(); if (!cache[id]) { const g = await gltf.loadAsync(new URL(`m/gifts/${id}.glb`, document.baseURI).href); g.scene.traverse((o) => { if (o instanceof Mesh) { const m = o.material as MeshStandardMaterial; if (m.map) m.map.anisotropy = 4; m.envMapIntensity = 1.1 } }); cache[id] = g.scene; X.onGift(id, g.scene) } return cache[id] }
+export async function loadGift(id: string) { if (!Object.keys(SIZES).length) SIZES = await (await fetch(new URL('m/gifts/index.json', document.baseURI))).json(); if (!cache[id]) { const g = await gltf.loadAsync(new URL(`m/gifts/${id}.glb`, document.baseURI).href); g.scene.traverse((o) => { if (o instanceof Mesh) { const m = o.material as MeshStandardMaterial; if (m.map) m.map.anisotropy = 4; m.envMapIntensity = 1.1 } }); cache[id] = g.scene; } return cache[id] }
 /** The real thing, unwrapped. */
 export function giftThing(id: string, at: Object3D | null, p: Vector3) {
   const d = GIFTS[id], o = at ?? cache[id].clone(true); X.scene.attach(o); o.position.copy(p); o.scale.setScalar(1)

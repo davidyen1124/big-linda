@@ -1,5 +1,5 @@
 import './style.css'
-import { ACESFilmicToneMapping, Color, ConeGeometry, CylinderGeometry, Group, Mesh, MeshBasicMaterial, Object3D, PerspectiveCamera, Raycaster, RingGeometry, Scene, SRGBColorSpace, Vector2, Vector3, WebGLRenderer, WebGLRenderTarget, DirectionalLight, HemisphereLight } from 'three'
+import { ACESFilmicToneMapping, Color, ConeGeometry, CylinderGeometry, Group, Mesh, MeshBasicMaterial, Object3D, PerspectiveCamera, Raycaster, RingGeometry, Scene, SRGBColorSpace, Vector2, Vector3, WebGLRenderer } from 'three'
 import { AI } from './ai'
 import { clamp, CROWN, damp, pick, rand } from './animal'
 import { X } from './ctx'
@@ -8,13 +8,14 @@ import { Guest } from './guest'
 import { I, initInput, wish } from './input'
 import { Linda, LINDA_AT } from './linda'
 import { G, flatPaint, tickPaint } from './paint'
-import { feedCheck, lights, lineUp, narrate, P, party, pokeLinda, preload, stay, title, tutorial } from './party'
+import { coming, feedCheck, lights, lineUp, narrate, P, party, pokeLinda, preload, stay, title, tutorial } from './party'
 import { loadAnimals, WHO } from './parts'
 import { initPhysics, ROOM, under, W } from './phys'
 import { Room } from './room'
 import { S } from './sound'
 import type { Thing } from './thing'
 import * as ui from './ui'
+import { warm, warmGifts } from './warm'
 const { sin, cos, min, max, hypot, PI } = Math
 const cv = document.getElementById('c') as HTMLCanvasElement, bar = document.querySelector('#load i') as HTMLElement
 const load: Record<string, number> = {}, prog = (k: string, f: number) => { load[k] = f; const s = (load.room ?? 0) * 0.7 + (load.animals ?? 0) * 0.15 + (load.gifts ?? 0) * 0.15; bar.style.width = Math.round(s * 100) + '%'; bar.parentElement!.setAttribute('aria-valuenow', String(Math.round(s * 100))) }
@@ -30,14 +31,6 @@ function portraits() {
   for (const g of X.guests) { const a = g.animal, r = a.root; r.position.set(0, 0, 0); r.rotation.y = 0.32; s.add(r); a.face(g.who === 'paul' ? 'smug' : g.who === 'norman' ? 'o' : g.who === 'susan' ? 'eww' : 'happy', 9); for (let i = 0; i < 40; i++) a.update(1 / 60); a.settle(); const y = a.def.eyes[0][1] - 0.05; c.position.set(0, y + 0.12, 2.15); c.lookAt(0, y, 0); gl.render(s, c); const k = document.createElement('canvas'); k.width = k.height = 128; k.getContext('2d')!.drawImage(cv, 0, 0, 128, 128); ui.faces[g.who] = k.toDataURL('image/png'); X.scene.add(r); a.face('calm', 0) }
   gl.setClearColor(bg, 1); CW = 0
 }
-const thumbS = new Scene(), thumbC = new PerspectiveCamera(26, 1, 0.1, 20), thumbT = new WebGLRenderTarget(112, 112, { samples: 4 }); { const k = new DirectionalLight(0xfff4e6, 6); k.position.set(-1, 2, 2); thumbS.add(k, new HemisphereLight(0xffffff, 0xb8a698, 4.6)) }
-/** Picture of a present for the guests' row. */
-function thumb(id: string, o: Object3D) {
-  if (ui.thumbs[id]) return; const k = o.clone(true), g = new Group(); g.add(k); thumbS.add(g); thumbS.environment = scene.environment; k.updateMatrixWorld(true); let r = 0.1; const m = new Vector3(), v = new Vector3(); let lo = new Vector3(9, 9, 9), hi = new Vector3(-9, -9, -9); k.traverse((q) => { if (q instanceof Mesh) { q.geometry.computeBoundingBox(); const b = q.geometry.boundingBox!; for (const p of [b.min, b.max]) { v.copy(p).applyMatrix4(q.matrixWorld); lo.min(v); hi.max(v) } } }); m.addVectors(lo, hi).multiplyScalar(0.5); r = max(hi.x - lo.x, hi.y - lo.y, hi.z - lo.z) * 0.62; k.position.sub(m); g.rotation.set(0.3, -0.5, 0); thumbC.position.set(0, 0, r / Math.tan(13 * PI / 180)); thumbC.lookAt(0, 0, 0)
-  const old = gl.getRenderTarget(), a = gl.getClearAlpha(); gl.setRenderTarget(thumbT); gl.setClearAlpha(0); const bg = thumbS.background; gl.clear(); gl.render(thumbS, thumbC); const n = 112, px = new Uint8Array(n * n * 4); gl.readRenderTargetPixels(thumbT, 0, 0, n, n, px); gl.setRenderTarget(old); gl.setClearAlpha(a); void bg; thumbS.remove(g)
-  const c = document.createElement('canvas'); c.width = c.height = n; const x = c.getContext('2d')!, im = x.createImageData(n, n); for (let y = 0; y < n; y++) for (let i = 0; i < n; i++) { const s = ((n - 1 - y) * n + i) * 4, d = (y * n + i) * 4, al = px[s + 3]; for (let q = 0; q < 3; q++) im.data[d + q] = 255 * min(1, 1.12 * (px[s + q] / max(1, al)) ** (1 / 2.2)); im.data[d + 3] = al } x.putImageData(im, 0, 0); ui.thumbs[id] = c.toDataURL('image/png')
-}
-X.onGift = thumb
 
 // ───────── who you are, what you're near
 function dashes() { const g = new RingGeometry(0.86, 1, 64, 1).rotateX(-PI / 2), I = Array.from(g.index!.array).filter((_, i) => Math.floor(i / 6) % 8 < 5); g.setIndex(I); return g }
@@ -89,11 +82,11 @@ function frame(ms: number) {
 async function start() {
   const fonts = Promise.all(['400 40px Kavoon', '700 20px Grandstander', '900 20px Grandstander'].map((f) => document.fonts.load(f))).catch(() => {})
   size(); await Promise.all([initPhysics(), loadAnimals().then(() => prog('animals', 1)), fonts]); X.fx = new Fx(scene, cam); X.room = new Room(); X.linda = new Linda(); scene.add(X.linda.root, ring, aim, arrow); X.guests = []; WHO.forEach((w, i) => { const g = new Guest(w); g.n = i })
-  portraits(); await X.room.load((f) => prog('room', f)); prog('room', 1); void preload().then(() => prog('gifts', 1)); ui.initUi(); initInput(cv, document.getElementById('stick')!); let seat = 0; try { seat = Number(localStorage.getItem('guest') ?? 0) || 0 } catch { /* fine */ } setMe(X.guests[clamp(seat, 0, 5)])
+  portraits(); await X.room.load((f) => prog('room', f)); prog('room', 1); await preload(); prog('gifts', 0.6); ui.initUi(); initInput(cv, document.getElementById('stick')!); let seat = 0; try { seat = Number(localStorage.getItem('guest') ?? 0) || 0 } catch { /* fine */ } setMe(X.guests[clamp(seat, 0, 5)])
   I.playing = () => P.mode === 'party' || P.mode === 'tutorial' || P.mode === 'stay'; I.onPoke = poke; P.onMode = () => { if (P.mode !== 'photo') cut = true; if (P.mode === 'photo' || P.mode === 'stay') cut = false; I.orbit = 0; I.pitch = 0; ui.mode(P.mode) }; P.onPhoto = (ok) => { snap = () => { const c = document.createElement('canvas'); c.width = 960; c.height = 720; const x = c.getContext('2d')!, W2 = cv.width, H2 = cv.height, a = W2 / H2, w = a > 4 / 3 ? H2 * 4 / 3 : W2, h = w * 3 / 4; x.filter = 'contrast(1.05) saturate(1.05)'; x.drawImage(cv, (W2 - w) / 2, (H2 - h) * 0.42, w, h, 0, 0, 960, 720); const s = c.toDataURL('image/jpeg', 0.86); ok(); setTimeout(() => { if (P.mode === 'photo' || P.mode === 'stay') ui.showPhoto(s) }, 900) } }
   let busy = false; const once = async (f: () => Promise<void>) => { if (busy) return; busy = true; try { await f() } finally { busy = false } }
   ui.UI.onPlay = () => void once(async () => { const m = X.me!; try { localStorage.setItem('guest', String(m.n)) } catch { /* fine */ } await party() }); ui.UI.onTutorial = () => void once(tutorial); ui.UI.onHome = () => { if (!busy) title() }; ui.UI.onStay = () => stay(); ui.UI.onPick = (d) => pickGuest(X.guests[(X.me!.n + d + 6) % 6])
-  title(); size(); gl.compile(scene, cam); last = performance.now(); requestAnimationFrame(frame); void S.fetchAll()
+  size(); await warm(); await warmGifts(coming()); prog('gifts', 1); title(); last = performance.now(); requestAnimationFrame(frame); void S.fetchAll(); void warmGifts()
 }
 cv.addEventListener('webglcontextlost', (e) => { e.preventDefault(); dead = true }); cv.addEventListener('webglcontextrestored', () => location.reload()); addEventListener('pageshow', (e) => { if (e.persisted) location.reload() })
 void start()
