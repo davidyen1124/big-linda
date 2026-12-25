@@ -1,7 +1,8 @@
 import { defineConfig } from 'vite';
 
 export default defineConfig({
-  base: '/',
+  // GitHub Pages serves the site from /big-linda/, so paths stay relative.
+  base: './',
   build: {
     target: 'es2022',
     assetsInlineLimit: 0,

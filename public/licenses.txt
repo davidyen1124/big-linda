@@ -69,6 +69,6 @@ Fonts, SIL Open Font License 1.1 (https://openfontlicense.org), subset for this 
 - Kavoon, by Viktoriya Grabowska: https://fonts.google.com/specimen/Kavoon
 - Grandstander, by Tyler Finck: https://fonts.google.com/specimen/Grandstander
 
-Sounds and music: see /audio/SOURCES.md (CC0 1.0 and public domain).
+Sounds and music: see audio/SOURCES.md (CC0 1.0 and public domain).
 
 Code libraries: three.js (MIT), Rapier (Apache 2.0).

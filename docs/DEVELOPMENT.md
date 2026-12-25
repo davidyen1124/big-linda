@@ -28,5 +28,6 @@ rebuilt and baked, `docs/SOUND-notes.md` where the sounds come from.
 - `npm run animals` sculpts the animals again; `npm run art` packs `art/` into `public/art`.
 
 ## Deploy
-`npm run deploy` builds and uploads `dist` to the Cloudflare Pages project `big-linda`. The site is `noindex` (page,
-header and `robots.txt`); link-preview bots may read the card.
+Push to `main`: `.github/workflows/deploy.yml` runs the check, builds, and puts `dist` on GitHub Pages at
+https://davidyen1124.github.io/big-linda/. The site lives in a subfolder, so paths in the code stay relative
+(`document.baseURI`); only `public/404.html` spells out `/big-linda/`. The page is `noindex`; link previews still work.
