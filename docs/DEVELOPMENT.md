@@ -30,4 +30,4 @@ rebuilt and baked, `docs/SOUND-notes.md` where the sounds come from.
 ## Deploy
 Push to `main`: `.github/workflows/deploy.yml` runs the check, builds, and puts `dist` on GitHub Pages at
 https://davidyen1124.github.io/big-linda/. The site lives in a subfolder, so paths in the code stay relative
-(`document.baseURI`); only `public/404.html` spells out `/big-linda/`. The page is `noindex`; link previews still work.
+(`document.baseURI`); only `public/404.html` spells out `/big-linda/`.
